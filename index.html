@@ -1284,6 +1284,40 @@
     const WATCH_AD_MAX = 5;
     const RPS_AD_MAX = 5;
 
+    function getDateKeyByOffset(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    let globalState = {
+      dayOffset: 0,
+      tickets: 0,
+      entryCounts: {},
+      remainingStock: {},
+      history: [],
+      myPoints: { daily: 0, weekly: 0, monthly: 0 }
+    };
+    let dailyState = {
+      dateKey: getDateKeyByOffset(0),
+      claimedAdIds: [],
+      pendingAd: null,
+      watchAdCount: 0,
+      rpsFreeUsed: false,
+      rpsAdCount: 0,
+      reservedRoundIds: []
+    };
+    let currentCategory = 'weekly';
+    let activeRankTab = 'daily';
+    let currentSlideIndex = 0;
+    let selectedRoundId = null;
+    let isVideoPlaying = false;
+    let isRpsPlaying = false;
+    let isRpsRematch = false;
+
     (function checkAppVersionAndClearCache() {
       try {
         const savedVersion = localStorage.getItem(APP_VERSION_KEY);
