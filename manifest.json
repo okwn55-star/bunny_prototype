@@ -1,0 +1,19 @@
+{
+"name": "버니로얄 · 전략 브리핑 & 프로토타입",
+"short_name": "버니로얄",
+"description": "버니로얄 전략 브리핑 포털 및 인터랙티브 프로토타입",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#f1f5f9",
+"theme_color": "#4f46e5",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='256' y='342' text-anchor='middle' fill='%23ffffff' font-family='Arial, sans-serif' font-size='280' font-weight='900'%3EB%3C/text%3E%3C/svg%3E",
+"sizes": "192x192 512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
