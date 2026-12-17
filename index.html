@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>버니로얄 전략 브리핑 & 프로토타입 포털</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUp {
+      0% { transform: translateY(100%); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes ticketBounce {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.24) rotate(-4deg); }
+      70% { transform: scale(0.94) rotate(3deg); }
+    }
+    @keyframes slotSpin {
+      0% { transform: translateY(-6px) scale(0.95); }
+      50% { transform: translateY(6px) scale(1.08); }
+      100% { transform: translateY(-6px) scale(0.95); }
+    }
+    @keyframes shakeRps {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-6px) rotate(-10deg); }
+      75% { transform: translateY(4px) rotate(10deg); }
+    }
+    .animate-pop-in { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-slide-up { animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-ticket-bounce { animation: ticketBounce 0.55s ease-in-out; }
+    .animate-slot-spin { animation: slotSpin 0.24s ease-in-out infinite; }
+    .animate-rps-shake { animation: shakeRps 0.32s ease-in-out infinite; }
+    body.modal-open, html.modal-open { overflow: hidden !important; overscroll-behavior: none; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900">
+
+  <!-- 상단 고정 네비게이션 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-slate-900 via-indigo-700 to-violet-600 text-white font-black text-base flex items-center justify-center shrink-0">B</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">버니로얄 전략 브리핑 포털</h1>
+          <p class="text-[11px] text-slate-500 truncate">5개 PDF 문서 순서대로 열람 · 단일 HTML 통합본</p>
+        </div>
+      </div>
+      <button type="button" onclick="openPrototypeModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-extrabold shadow-sm transition">
+        🚀 프로토타입 실행
+      </button>
+    </div>
+
+    <!-- 5단계 탭 네비게이션 -->
+    <div class="max-w-5xl mx-auto px-4 pb-2.5 overflow-x-auto no-scrollbar">
+      <div id="doc-tabs" class="flex items-center gap-2 min-w-max"></div>
+    </div>
+  </header>
+
+  <!-- 메인 브리핑 콘텐츠 영역 -->
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-16">
+    <div id="doc-container" class="space-y-6"></div>
+
+    <!-- 하단 이전 / 다음 문서 이동 바 -->
+    <div class="mt-8 flex items-center justify-between gap-3 pt-5 border-t border-slate-200">
+      <button id="btn-prev-doc" type="button" onclick="changeDoc(-1)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-extrabold transition">
+        ← 이전 문서
+      </button>
+      <span id="doc-step-indicator" class="text-xs font-bold text-slate-500">1 / 5</span>
+      <button id="btn-next-doc" type="button" onclick="changeDoc(1)" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-extrabold transition">
+        다음 문서 →
+      </button>
+    </div>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- 프로토타입 실행 모달 (버니로얄 최종 전체 기능 내장)                   -->
+  <!-- =================================================================== -->
+  <div id="modal-prototype" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[420px] h-full sm:h-[92vh] bg-slate-50 sm:rounded-[32px] sm:border sm:border-slate-300 shadow-2xl flex flex-col overflow-hidden relative">
+
+      <!-- 프로토타입 상단 바 -->
+      <div class="bg-slate-900 text-white px-4 py-2 flex items-center justify-between shrink-0 text-[11px]">
+        <span class="font-bold text-indigo-300">📱 버니로얄 프로토타입 (Interactive)</span>
+        <button type="button" onclick="closePrototypeModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-white font-bold transition">
+          포털로 돌아가기 ✕
+        </button>
+      </div>
+
+      <!-- 내부 스크롤 앱 컨테이너 -->
+      <div id="proto-scroll-body" class="flex-1 overflow-y-auto no-scrollbar flex flex-col bg-slate-50 relative">
+
+        <!-- 1. 상단 고정 헤더 -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0">B</div>
+              <div class="min-w-0">
+                <h2 class="text-[14px] font-extrabold text-slate-900 leading-tight truncate">버니로얄</h2>
+                <p class="text-[10px] text-slate-500 truncate">광고 보고 매일 경품 응모</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div id="ticket-counter-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1">
+                <span>🎟️</span>
+                <span><span id="ticket-count-text">0</span>장</span>
+              </div>
+              <button id="btn-open-history" type="button" class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center gap-1">
+                <span>내역</span>
+                <span id="history-count-badge" class="px-1.5 rounded-full bg-indigo-500 text-[9px] font-extrabold">0</span>
+              </button>
+            </div>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
+            <span class="text-slate-500">📅 <strong id="today-date-text" class="text-slate-700">2026-12-17</strong> 기준</span>
+            <span id="daily-progress-pill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold">오늘 참여 0/5</span>
+          </div>
+        </header>
+
+        <!-- 외부 상품 페이지 복귀 대기 배너 -->
+        <div id="pending-status-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+          <p class="text-[11px] font-extrabold text-amber-900">⏳ 상품 페이지 확인 중... 복귀 시 응모권 +1장 지급!</p>
+          <p id="pending-ad-title" class="text-[10px] text-amber-700 mt-0.5 truncate"></p>
+          <div class="mt-1.5 flex gap-2">
+            <a id="pending-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold">상품 페이지 열기 ↗</a>
+            <button id="btn-simulate-return" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-bold">방문 완료 (복귀 테스트)</button>
+          </div>
+        </div>
+
+        <!-- 2. 상단 좌우 스와이프 광고 배너 -->
+        <section class="pt-4 pb-3 bg-white border-b border-slate-100">
+          <div class="px-4 mb-2 flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-800">스폰서 광고 보고 응모권 받기</h3>
+            <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">방문 후 복귀 시 +1장</span>
+          </div>
+          <div class="relative">
+            <div id="ad-slider" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-4 gap-3 cursor-grab active:cursor-grabbing select-none"></div>
+            <button id="btn-ad-prev" type="button" aria-label="이전 광고" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-white active:scale-90 transition z-10">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <button id="btn-ad-next" type="button" aria-label="다음 광고" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-white active:scale-90 transition z-10">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+          <div class="px-4 mt-2.5 flex items-center justify-between">
+            <div id="ad-dots" class="flex items-center gap-1.5"></div>
+            <span class="text-[10px] text-slate-400">좌우 스와이프</span>
+          </div>
+        </section>
+
+        <!-- 3. 일일 보너스 응모권 존 -->
+        <section class="px-4 pt-4 pb-2 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-900">일일 보너스 응모권 존</h3>
+            <span class="text-[10px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">매일 자정 초기화</span>
+          </div>
+
+          <!-- 광고 시청 5회 -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-xl flex items-center justify-center shrink-0">📺</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <strong class="text-xs font-extrabold text-slate-900 truncate">광고 보고 응모권 얻기</strong>
+                  <span id="watch-ad-badge" class="px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[9px] font-extrabold shrink-0">5/5</span>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-0.5 truncate">3초 시청 완료 시 즉시 +1장</p>
+              </div>
+            </div>
+            <button id="btn-watch-ad" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">시청하기</button>
+          </div>
+
+          <!-- 가위바위보 응모권 챌린지 (무승부 시 재대결) -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h4 class="text-xs font-extrabold text-slate-900">✊✌️✋ 가위바위보 응모권 챌린지</h4>
+                <p class="text-[10px] text-slate-500 mt-0.5">승리 시 +1장 (무승부 시 승패가 나올 때까지 재대결!)</p>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span id="rps-free-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-extrabold">무료 1/1</span>
+                <span id="rps-ad-badge" class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] font-extrabold">광고 0/5</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 flex items-center justify-around mb-2.5">
+              <div class="text-center">
+                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">나</span>
+                <div id="rps-player-slot" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl">❔</div>
+              </div>
+              <div class="text-center">
+                <span id="rps-result-text" class="text-xs font-extrabold text-indigo-600 block">VS</span>
+                <span id="rps-result-sub" class="text-[9px] text-slate-400 block mt-0.5">선택하세요</span>
+              </div>
+              <div class="text-center">
+                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">AI</span>
+                <div id="rps-ai-slot" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl">🤖</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-choice="scissors" class="rps-btn py-2 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✌️</span><span>가위</span></button>
+              <button type="button" data-choice="rock" class="rps-btn py-2 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✊</span><span>바위</span></button>
+              <button type="button" data-choice="paper" class="rps-btn py-2 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✋</span><span>보</span></button>
+            </div>
+            <p id="rps-status-hint" class="text-[10px] font-bold text-center mt-2 text-emerald-700"></p>
+          </div>
+
+          <!-- 가위바위보 라운드전 (오전 8시 / 오후 1시 / 오후 7시) -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h4 class="text-xs font-extrabold text-slate-900">🏆 가위바위보 라운드전</h4>
+                <p class="text-[10px] text-slate-500 mt-0.5">예약 후 버니봇과 5라운드 대결 (승 3 · 무 1 · 패 0)</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[9px] font-extrabold shrink-0">매일 3회</span>
+            </div>
+            <div id="round-match-list" class="space-y-2"></div>
+
+            <!-- 라운드전 순위 보상표 (스크린샷 기준) -->
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <p class="text-[11px] font-extrabold text-slate-800 mb-1.5">📊 라운드전 순위 보상 기준</p>
+              <div class="rounded-xl overflow-hidden border border-slate-200 text-[10px]">
+                <table class="w-full text-center">
+                  <thead class="bg-slate-900 text-white">
+                    <tr>
+                      <th class="py-1.5">순위</th>
+                      <th class="py-1.5">일간</th>
+                      <th class="py-1.5">주간</th>
+                      <th class="py-1.5">월간 기프티콘</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 bg-white">
+                    <tr class="bg-emerald-50/60 font-bold"><td class="py-1.5">1등</td><td>5장</td><td>10장</td><td>50,000원</td></tr>
+                    <tr><td class="py-1.5 font-bold">2등</td><td>3장</td><td>5장</td><td>30,000원</td></tr>
+                    <tr class="bg-emerald-50/60"><td class="py-1.5 font-bold">3등</td><td>1장</td><td>3장</td><td>10,000원</td></tr>
+                    <tr class="font-extrabold bg-slate-50"><td class="py-1.5">합계</td><td>9장</td><td>18장</td><td>90,000원</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-[9px] text-slate-400 mt-1">기본 참가 보상: 1장 제안 / 중도 이탈 미지급 / 일일 한도 별도 결정</p>
+            </div>
+
+            <!-- 실시간 일간/주간/월간 랭킹 보드 -->
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-[11px] font-extrabold text-slate-800">🥇 실시간 라운드전 랭킹</p>
+                <div class="flex gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px]">
+                  <button type="button" data-rank-tab="daily" class="rank-tab-btn px-2 py-0.5 rounded-md bg-white text-indigo-600 font-extrabold shadow-xs">일간</button>
+                  <button type="button" data-rank-tab="weekly" class="rank-tab-btn px-2 py-0.5 rounded-md text-slate-500 font-bold">주간</button>
+                  <button type="button" data-rank-tab="monthly" class="rank-tab-btn px-2 py-0.5 rounded-md text-slate-500 font-bold">월간</button>
+                </div>
+              </div>
+              <div id="ranking-board-list" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 하단 경품 라인업 (40종) -->
+        <main class="px-4 pt-4 pb-8">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">응모권 경품 라인업</h3>
+              <p id="tab-subtitle" class="text-[10px] text-slate-500"></p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-extrabold">총 40종</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-xl mb-3">
+            <button type="button" data-category="weekly" class="tab-btn py-2 rounded-lg text-[11px] font-extrabold bg-white text-indigo-600 shadow-xs">주간 5</button>
+            <button type="button" data-category="daily" class="tab-btn py-2 rounded-lg text-[11px] font-bold text-slate-600">일일 15</button>
+            <button type="button" data-category="instant" class="tab-btn py-2 rounded-lg text-[11px] font-bold text-slate-600">즉시당첨 20</button>
+          </div>
+          <div id="prize-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </main>
+
+        <!-- 5. 자정 초기화 & 재고 초기화 푸터 -->
+        <footer class="px-4 py-4 bg-slate-900 text-white mt-auto space-y-2.5 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-300">매일 자정(00:00) 자동 초기화</span>
+            <button id="btn-next-day" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-extrabold">다음날 자정 테스트</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+            <span class="text-slate-400 text-[10px]">주간·일일(1/1), 즉시당첨(5/5)</span>
+            <button id="btn-reset-stock" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 font-bold text-[10px]">경품 재고 초기화</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 A: 중복 광고 경고 -->
+  <div id="modal-duplicate" class="hidden fixed inset-0 z-[70] bg-slate-950/70 flex items-center justify-center p-5">
+    <div class="bg-white w-full max-w-[330px] rounded-3xl p-5 shadow-2xl animate-pop-in text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 class="text-sm font-extrabold text-slate-900">이미 참여한 광고예요!</h3>
+      <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">동일 광고는 하루에 한 번만 응모권이 지급됩니다.</p>
+      <div class="mt-4 flex flex-col gap-2">
+        <a id="btn-dup-view-only" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold block">상품 페이지만 다시 보기 ↗</a>
+        <button id="btn-dup-confirm" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 B: 응모 결과 / 부족 안내 -->
+  <div id="modal-raffle" class="hidden fixed inset-0 z-[70] bg-slate-950/70 flex items-center justify-center p-5">
+    <div id="modal-raffle-card" class="bg-white w-full max-w-[330px] rounded-3xl p-5 shadow-2xl animate-pop-in text-center"></div>
+  </div>
+
+  <!-- 모달 C: 내역 보관함 -->
+  <div id="modal-history" class="hidden fixed inset-0 z-[70] bg-slate-950/70 flex flex-col justify-end">
+    <div class="bg-white w-full max-w-[420px] mx-auto h-[75vh] rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+      <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">내 응모 및 당첨 내역</h3>
+        <button id="btn-close-history" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">닫기</button>
+      </div>
+      <div class="px-4 py-2.5 bg-indigo-50/70 grid grid-cols-2 text-center text-xs">
+        <div>총 내역 <strong id="history-total-count" class="text-slate-900">0회</strong></div>
+        <div>당첨/1위 <strong id="history-win-count" class="text-rose-600">0개</strong></div>
+      </div>
+      <div id="history-list" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 모달 D: 리워드 비디오 3초 -->
+  <div id="modal-reward-video" class="hidden fixed inset-0 z-[70] bg-slate-950/85 flex items-center justify-center p-5">
+    <div class="bg-slate-900 border border-slate-700 text-white w-full max-w-[330px] rounded-3xl p-5 shadow-2xl text-center">
+      <div class="flex justify-between text-[10px] text-slate-400 mb-3">
+        <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">SPONSORED AD</span>
+        <span id="video-countdown-text" class="font-extrabold text-amber-400">3초 남음</span>
+      </div>
+      <div class="text-4xl mb-2 animate-pulse">🎬</div>
+      <p id="video-modal-title" class="text-sm font-extrabold"></p>
+      <p id="video-modal-desc" class="text-[11px] text-indigo-200 mt-1 mb-4"></p>
+      <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+        <div id="video-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-400" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 E: 라운드전 상세보기 & 예약 / 참여 -->
+  <div id="modal-round-detail" class="hidden fixed inset-0 z-[70] bg-slate-950/75 flex items-center justify-center p-5">
+    <div class="bg-white w-full max-w-[350px] rounded-3xl p-5 shadow-2xl animate-pop-in">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">라운드전 안내</span>
+          <h3 id="round-modal-title" class="text-base font-extrabold text-slate-900 mt-1"></h3>
+        </div>
+        <button id="btn-close-round-modal" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">닫기 ✕</button>
+      </div>
+      <div class="mt-3 space-y-2.5">
+        <div class="w-full h-32 rounded-2xl overflow-hidden relative bg-slate-100">
+          <img id="round-modal-prize-img" src="" alt="1등 상품" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('round-modal-prize-emoji').classList.remove('hidden');" />
+          <span id="round-modal-prize-emoji" class="hidden absolute inset-0 flex items-center justify-center text-5xl">☕</span>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+          <span id="round-modal-prize-tag" class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-extrabold text-slate-900"></span>
+          <span id="round-modal-reserved-badge" class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-extrabold"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="text-[9px] text-slate-400 block">경기 시간</span><strong id="round-modal-time"></strong></div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><span class="text-[9px] text-amber-700 block">1등 상품</span><strong id="round-modal-prize" class="truncate block"></strong></div>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-slate-700 leading-relaxed">
+          해당 시간에 참여해서 <strong>총 5라운드</strong> 동안 <strong>버니봇</strong>하고 대결을 해서 승점을 쌓고(<strong>승 3 · 무 1 · 패 0</strong>) 1등에게 상품을 지급합니다.<br/>
+          <span class="font-bold text-indigo-700">• 상품 지급: 당첨 확정 후 1주일 내에 지급됩니다.</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[10px] text-rose-700 font-bold">
+          ⚠️ 해당 이벤트는 별도의 사전 공지 없이 언제든 종료될 수 있습니다.
+        </div>
+      </div>
+      <div class="mt-3.5 flex gap-2">
+        <button id="btn-round-reserve" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">예약하기</button>
+        <button id="btn-round-play-now" type="button" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">지금 참여하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 F: 5라운드 가위바위보 실제 대결 -->
+  <div id="modal-round-play" class="hidden fixed inset-0 z-[72] bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[350px] rounded-3xl p-5 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span id="rp-round-badge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">1 / 5 라운드</span>
+          <h3 id="rp-match-title" class="text-sm font-extrabold text-slate-900 mt-1"></h3>
+        </div>
+        <span id="rp-score-badge" class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-black">누적 0점</span>
+      </div>
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-around mb-4">
+        <div class="text-center">
+          <span class="text-[10px] text-slate-400 font-bold block mb-1">나</span>
+          <div id="rp-player-emoji" class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-3xl">❔</div>
+        </div>
+        <div class="text-center">
+          <span id="rp-result-label" class="text-xs font-extrabold text-indigo-600 block">VS</span>
+          <span id="rp-result-pts" class="text-[9px] text-slate-400 block mt-0.5">승 +3 / 무 +1 / 패 0</span>
+        </div>
+        <div class="text-center">
+          <span class="text-[10px] text-slate-400 font-bold block mb-1">버니봇</span>
+          <div id="rp-bot-emoji" class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-3xl">🤖</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-choice="scissors" class="rp-choice-btn py-3 rounded-2xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-extrabold flex flex-col items-center gap-0.5"><span class="text-xl">✌️</span><span>가위</span></button>
+        <button type="button" data-choice="rock" class="rp-choice-btn py-3 rounded-2xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-extrabold flex flex-col items-center gap-0.5"><span class="text-xl">✊</span><span>바위</span></button>
+        <button type="button" data-choice="paper" class="rp-choice-btn py-3 rounded-2xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-extrabold flex flex-col items-center gap-0.5"><span class="text-xl">✋</span><span>보</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 G: 라운드전 5라운드 최종 결과 및 순위 발표 -->
+  <div id="modal-round-result" class="hidden fixed inset-0 z-[75] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modal-round-result-card" class="bg-white w-full max-w-[350px] rounded-3xl p-6 shadow-2xl animate-pop-in text-center"></div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast-area" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[80] w-full max-w-[360px] px-4 flex flex-col items-center gap-2"></div>
+
+  <script>
+    /* =========================================================================
+     * 2. 버니로얄 프로토타입 데이터 & 상태
+     * ========================================================================= */
+    const DOCS = [
+      {
+        step: 'STEP 01',
+        shortTitle: '1. 문제점 리스트 (4p)',
+        badge: '4 Pages · 1_BunnyRoyal-문제점리스트.pdf',
+        title: '현재 버니로얄의 지표 근거의 문제점 리스트',
+        subtitle: '서비스 정체성ㆍ리텐션ㆍ트래픽의 사업적 가치 · INTERNAL MEETING / ISSUE REPORT',
+        html: `
+          <!-- Page 1 -->
+          <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 rounded-3xl shadow-sm">
+            <span class="text-[10px] font-bold text-indigo-300 tracking-wider">PAGE 01 / 04 · BUNNY ROYAL</span>
+            <h3 class="text-xl font-black mt-1">현재 버니로얄의 지표 근거의 문제점 리스트</h3>
+            <p class="text-xs text-slate-300 mt-1">서비스 정체성ㆍ리텐션ㆍ트래픽의 사업적 가치</p>
+            <p class="text-[10px] text-amber-300 font-bold mt-2">INTERNAL MEETING / ISSUE REPORT</p>
+          </div>
+
+          <!-- Page 2 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-indigo-600">BUNNY ROYAL / PROBLEM DIAGNOSIS</span>
+              <span class="text-[10px] text-slate-400 font-bold">02 / 04</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">01. 낮은 리텐션과 서비스 정체성</h3>
+              <p class="text-xs text-slate-500 mt-0.5">회의에서 제기된 사용자 유지 문제와 지표의 신뢰성</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                <p class="text-2xl font-black text-rose-700">15~17%</p>
+                <p class="text-xs font-bold text-slate-800 mt-1">1일차 리텐션 | 회의 발언 추정치</p>
+                <p class="text-[11px] text-slate-600 mt-1">주의: 실제 분석 결과가 아니며, 측정 기간·표본·산정 기준은 확인되지 않았다.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                <p class="text-2xl font-black text-rose-700">5%</p>
+                <p class="text-xs font-bold text-slate-800 mt-1">2일차 리텐션 | 회의 발언 추정치</p>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">01</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">서비스 정체성 불명확</h4>
+                <p class="text-slate-600 mt-1">게임·앱테크·홍보 앱 중 핵심 가치가 명확하지 않다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 재방문 이유와 사업 목적의 불일치</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">02</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">게임의 반복 이용 동기 부족</h4>
+                <p class="text-slate-600 mt-1">가위바위보가 사용자를 붙잡는지 검증되지 않았다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 콘텐츠 추가에도 이탈 지속 가능성</p>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400">내부 회의 정리 기반 | 정량 지표 미검증</p>
+          </div>
+
+          <!-- Page 3 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-indigo-600">BUNNY ROYAL / PROBLEM DIAGNOSIS</span>
+              <span class="text-[10px] text-slate-400 font-bold">03 / 04</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">02. 사용자 가치와 보상 구조의 문제</h3>
+              <p class="text-xs text-slate-500 mt-0.5">사용자가 남아 있을 이유와 보상을 지속할 재원이 불명확하다.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">03</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">핵심 타깃 불명확</h4>
+                <p class="text-slate-600 mt-1">게이머·앱테크 이용자·생활형 이용자 중 누구를 위한 서비스인지 불분명하다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 유입 사용자와 콘텐츠의 불일치</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">04</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">포인트 사용 목적 모호</h4>
+                <p class="text-slate-600 mt-1">교환과 응모에 함께 쓰이며 적립·소비 동기가 충분히 전달되지 않는다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 적립 활동과 재방문 동기 약화</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">05</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">응모 보상 체감 부족</h4>
+                <p class="text-slate-600 mt-1">응모자가 많으면 당첨 가능성이 낮게 느껴지고 보상 경험이 어려워질 수 있다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 보상에 대한 기대 및 신뢰 저하</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">06</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">보상 재원 불확실</h4>
+                <p class="text-slate-600 mt-1">보상 비용을 누가 부담하고 제휴사가 어떤 효과를 얻는지 명확하지 않다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 이용자 증가 시 비용 부담 확대</p>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400">내부 회의 정리 기반 | 정량 지표 미검증</p>
+          </div>
+
+          <!-- Page 4 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-indigo-600">BUNNY ROYAL / PROBLEM DIAGNOSIS</span>
+              <span class="text-[10px] text-slate-400 font-bold">04 / 04</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">03. 이커머스 사업 관점의 핵심 위험</h3>
+              <p class="text-xs text-slate-500 mt-0.5">트래픽이 실제 사업 성과로 이어지는지 판단하기 어려운 상태</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">07</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">홍보 효과 측정의 공백</h4>
+                <p class="text-slate-600 mt-1">상품 노출·클릭·브랜드 페이지 방문·구매 등 후속 행동 확인이 어렵다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 제휴사에 사업 효과 입증 곤란</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-black text-indigo-600">08</span>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">트래픽의 사업적 가치 미검증</h4>
+                <p class="text-slate-600 mt-1">이용자 수가 늘어도 구매 의향이나 실제 전환으로 연결되는지는 확인되지 않았다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 사용자 규모와 사업 성과의 괴리</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-950 leading-relaxed">
+              <strong class="block mb-1">핵심 문제</strong>
+              사용자 유입 자체가 이커머스 경쟁력을 보장하지 않는다. 리텐션, 보상 재원, 홍보 효과 및 구매 전환의 근거가 부족해 현재 트래픽의 지속 가능성과 사업적 가치를 판단하기 어렵다.
+            </div>
+            <p class="text-[10px] text-slate-400">내부 회의 정리 기반 | 정량 지표 미검증</p>
+          </div>
+        `
+      },
+      {
+        step: 'STEP 02',
+        shortTitle: '2. 내부회의 1215 (17p)',
+        badge: '17 Pages · 2_BunnyRoyal-내부회의 1215.pdf',
+        title: '버니로얄 앱테크 전환 전략 분석',
+        subtitle: '2026. 12. 15 · 원문 전체 수록 (경쟁사 · 벤치마킹 · Unity 분석 · 재화 · 예산 · 시뮬레이션 · 정책 · 우선순위)',
+        html: `
+          <!-- Page 1 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">BUNNY ROYAL / ORIGINAL REPORT · 2026.12.15</span><span class="text-[10px] text-slate-400 font-bold">01 / 17</span></div>
+            <h3 class="text-base font-extrabold text-slate-900">버니로얄 앱테크 전환 전략 분석</h3>
+            <p class="text-slate-700">라운드전 무료화에 적극 찬성합니다. 여기에 참가자 전원 응모권 지급, 소액 확정 교환상품 추가, 광고 미션 강화를 함께 진행하는 방향을 추천합니다.</p>
+            <p class="text-slate-700">버니로얄은 다른 앱테크 서비스들이 가지고 있지 않은 자체 멀티플레이 게임이 있다는 상당한 강점이 있습니다. Freecash와 Mistplay는 다른 게임을 플레이하도록 유도해야 하지만, 버니로얄은 자체 게임으로 매일 접속할 이유를 만들 수 있습니다.</p>
+            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-extrabold text-indigo-900">
+              제가 생각하는 버니로얄의 새로운 방향: 매일 무료로 가위바위보를 즐기고, 경품에 응모하고, 미션으로 포인트를 모아 원하는 상품으로 교환하는 앱
+            </div>
+            <h4 class="font-extrabold text-slate-900 pt-2">1. 경쟁 앱테크 서비스 분석</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead class="bg-slate-900 text-white"><tr><th class="p-2">구분</th><th class="p-2">Freecash</th><th class="p-2">Mistplay</th><th class="p-2">JustPlay</th><th class="p-2">현재 버니로얄</th></tr></thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2 font-bold">핵심 콘텐츠</td><td class="p-2">게임·광고주 미션</td><td class="p-2">게임 플레이</td><td class="p-2">캐주얼 게임</td><td class="p-2">가위바위보</td></tr>
+                  <tr class="bg-slate-50"><td class="p-2 font-bold">기본 참여</td><td class="p-2">무료</td><td class="p-2">무료</td><td class="p-2">무료</td><td class="p-2 text-rose-600 font-bold">라운드 참가비 존재</td></tr>
+                  <tr><td class="p-2 font-bold">보상 기준</td><td class="p-2">미션 달성</td><td class="p-2">플레이 레벨 달성</td><td class="p-2">게임 활동·프로모션</td><td class="p-2">승패·이벤트·광고 등</td></tr>
+                  <tr class="bg-slate-50"><td class="p-2 font-bold">주요 보상</td><td class="p-2">현금·상품권 등</td><td class="p-2">기프트카드</td><td class="p-2">상품권·지급 보상 등</td><td class="p-2">레빗·응모·교환·금</td></tr>
+                  <tr><td class="p-2 font-bold">광고 수익 구조</td><td class="p-2">광고주 성과형 미션</td><td class="p-2">게임 유저 유입</td><td class="p-2">광고·제휴 프로모션</td><td class="p-2">영상 광고·오퍼월</td></tr>
+                  <tr class="bg-slate-50"><td class="p-2 font-bold">보상 체감</td><td class="p-2">미션별 금액 확인</td><td class="p-2">성장할수록 적립</td><td class="p-2">반복적인 적립</td><td class="p-2">승패 및 상품 가격 영향</td></tr>
+                  <tr><td class="p-2 font-bold">재방문 동기</td><td class="p-2">미완료 미션</td><td class="p-2">게임 성장</td><td class="p-2">보상 누적</td><td class="p-2">대회·연승·경품</td></tr>
+                  <tr class="bg-slate-50"><td class="p-2 font-bold">자체 실시간 경쟁</td><td class="p-2">낮음</td><td class="p-2">낮음</td><td class="p-2">게임별 상이</td><td class="p-2 text-indigo-600 font-bold">높음</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[10px] text-slate-400">※ 경쟁사별 지급 조건과 교환상품은 국가, 계정, 운영 시점에 따라 달라집니다.</p>
+          </div>
+
+          <!-- Page 2 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">Freecash - 광고 수익화 벤치마킹 1순위</span><span class="text-[10px] text-slate-400 font-bold">02 / 17</span></div>
+            <p class="text-slate-700">Freecash는 광고주가 원하는 행동을 사용자가 수행하면 보상을 지급하는 구조입니다. 핵심은 하나의 광고에 여러 단계의 보상을 제공한다는 점입니다.</p>
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-100"><tr><th class="p-2">미션 예시</th><th class="p-2">보상 예시</th></tr></thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2">게임 설치 및 실행</td><td class="p-2 font-bold">100P</td></tr>
+                <tr><td class="p-2">레벨 5 달성</td><td class="p-2 font-bold">300P</td></tr>
+                <tr><td class="p-2">레벨 15 달성</td><td class="p-2 font-bold">1,000P</td></tr>
+                <tr><td class="p-2">레벨 30 달성</td><td class="p-2 font-bold">3,000P</td></tr>
+                <tr><td class="p-2">장기 미션 완료</td><td class="p-2 font-bold">10,000P</td></tr>
+              </tbody>
+            </table>
+            <p class="text-slate-600 text-[11px]">2026년 11월 갱신된 출금 안내에서는 첫 출금 기준을 기본 $25로 설명하며, 지역별 차이와 본인인증 조건도 명시하고 있습니다.</p>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <strong class="block text-slate-900 mb-1">버니로얄에 적용할 부분 (TNK 오퍼월 연동 · 레빗일터 강화)</strong>
+              <ul class="text-slate-600 space-y-0.5">
+                <li>• 오늘의 추천 미션</li><li>• 가장 쉽게 완료할 수 있는 미션</li><li>• 고액 적립 미션</li><li>• 진행 중인 미션</li><li>• 지급 대기 및 적립 완료 내역</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Page 3 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">② Mistplay - 사용자 유지율 벤치마킹 1순위</span><span class="text-[10px] text-slate-400 font-bold">03 / 17</span></div>
+            <p class="text-slate-700">Mistplay의 강점은 게임을 플레이하는 과정 자체에서 성장과 보상을 체감할 수 있다는 것입니다. 플레이 시간과 게임 진행 상황 등을 추적해 체크포인트에 도달하면 보상을 지급하는 구조입니다.</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-100"><tr><th class="p-2">시스템</th><th class="p-2">역할</th></tr></thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2 font-bold">Units</td><td class="p-2">상품 교환용 포인트</td></tr>
+                  <tr><td class="p-2 font-bold">GXP</td><td class="p-2">개별 게임 경험치</td></tr>
+                  <tr><td class="p-2 font-bold">PXP</td><td class="p-2">사용자 경험치</td></tr>
+                  <tr><td class="p-2 font-bold">Checkpoint</td><td class="p-2">특정 성장 단계에서 보상 지급</td></tr>
+                  <tr><td class="p-2 font-bold">Boost</td><td class="p-2">보상 획득 효율 상승</td></tr>
+                </tbody>
+              </table>
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-indigo-50"><tr><th class="p-2">일일 활동</th><th class="p-2">추천 게임 내 보상</th></tr></thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2">첫 접속</td><td class="p-2">출석 스탬프</td></tr>
+                  <tr><td class="p-2">라운드 1회 완료</td><td class="p-2">참가 응모권 1장</td></tr>
+                  <tr><td class="p-2">라운드 3회 완료</td><td class="p-2">참가 응모권 1장</td></tr>
+                  <tr><td class="p-2">라운드 5회 완료</td><td class="p-2">참가 응모권 2장</td></tr>
+                  <tr><td class="p-2">라운드 10회 완료</td><td class="p-2">참가 응모권 3장</td></tr>
+                  <tr><td class="p-2">일일 목표 완료</td><td class="p-2">특별 상자</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[11px] text-slate-600">패배하더라도 진행도가 쌓이는 구조가 중요합니다. 다만 실물 경품과 연결되는 응모권은 국내 게임 관련 규정과 스토어 정책을 검토한 뒤 적용해야 합니다.</p>
+          </div>
+
+          <!-- Page 4 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">③ JustPlay - 버니로얄과 가장 가까운 사업 모델</span><span class="text-[10px] text-slate-400 font-bold">04 / 17</span></div>
+            <p class="text-slate-700">JustPlay는 캐주얼 게임과 광고 활동을 결합한 서비스입니다. 지정된 게임 플레이와 제휴 프로모션/광고 참여를 통해 코인을 획득하고 이를 상품권 등의 보상으로 교환합니다.</p>
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-100"><tr><th class="p-2">JustPlay</th><th class="p-2">버니로얄 적용 방향</th></tr></thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2">짧고 간단한 게임</td><td class="p-2 font-bold">가위바위보</td></tr>
+                <tr><td class="p-2">반복적인 게임 플레이</td><td class="p-2 font-bold">무료 라운드전</td></tr>
+                <tr><td class="p-2">코인 적립</td><td class="p-2 font-bold">미션 포인트 적립</td></tr>
+                <tr><td class="p-2">제휴 광고</td><td class="p-2 font-bold">레빗일터</td></tr>
+                <tr><td class="p-2">상품 교환</td><td class="p-2 font-bold">버니 교환소</td></tr>
+                <tr><td class="p-2">반복 보상</td><td class="p-2 font-bold">일일 참여 목표</td></tr>
+              </tbody>
+            </table>
+            <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 font-extrabold text-indigo-900">
+              Freecash의 광고 미션 + Mistplay의 성장 시스템 + JustPlay의 캐주얼 게임 구조
+            </div>
+          </div>
+
+          <!-- Page 5 & 6 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">2. 현재 버니로얄의 문제점 (Unity 프로젝트 코드 확인)</span><span class="text-[10px] text-slate-400 font-bold">05~06 / 17</span></div>
+            <p class="text-slate-700">현재 구현된 코드 확인 항목: 라운드별 참가 레빗 금액, 연승 이벤트 참가 레빗, 일반/전용 응모권, 레빗을 사용하는 응모상품, 중복 응모 가능/불가능 상품, 당첨 확률 표시, 상품 교환, E-GOLD 교환 구조, 레빗일터 및 영상 광고, TNK 오퍼월 연동 구조 (관련 코드: Protocol.cs#L511, RafflePrizeInfoObject.cs#L78, Shop TabManager.cs#L703, Shop TabManager.cs#L829, TNK-Offerwall-Operations.md).</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+              <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200"><strong>문제① 돈을 벌기 위해 들어왔는데 재화를 먼저 소비해야 한다</strong><br/>앱 접속 → 레빗 획득 → 참가비 지불 → 가위바위보 패배 → 레빗 감소 → 다시 광고 시청 → 재참가 또는 이탈.</div>
+              <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200"><strong>문제② 응모와 교환이 같은 재화를 두고 경쟁한다</strong><br/>레빗 1,000개를 라운드 참가 / 경품 응모 / 교환상품 저축 / 아이템 구매 중 선택해야 해 교환을 원하면 게임을 피하게 됨.</div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><strong>문제③ 첫 교환까지 너무 오래 걸릴 가능성</strong><br/>하루 100P 기준: 100P(1일), 300P(3일), 500P(5일), 1,000P(10일), 5,000P(50일), 10,000P(100일). <strong>첫 소액 교환 목표를 3~7일 이내로 설계 권장.</strong></div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><strong>문제④ 응모권 안내가 혼란스러울 수 있다</strong><br/>기존: "응모권이 없습니다. 레빗을 획득하러 레빗일터로 이동할까요?"<br/>개선안: <strong>"응모권이 부족해요! 무료 라운드전에 참여하고 응모권을 받아보세요. [무료 게임하러 가기]"</strong></div>
+            </div>
+          </div>
+
+          <!-- Page 7 & 8 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">3. 신규 재화 시스템 제안 & 4. 가위바위보 라운드전 무료화</span><span class="text-[10px] text-slate-400 font-bold">07~08 / 17</span></div>
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-900 text-white"><tr><th class="p-2">재화</th><th class="p-2">획득 방법</th><th class="p-2">사용처</th></tr></thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2 font-bold">레빗</td><td class="p-2">게임·출석·게임용 광고 보상</td><td class="p-2">게임 아이템·꾸미기</td></tr>
+                <tr class="bg-slate-50"><td class="p-2 font-bold">응모권</td><td class="p-2">무료 참여·이벤트</td><td class="p-2">경품 응모</td></tr>
+                <tr><td class="p-2 font-bold">버니포인트</td><td class="p-2">허용된 제휴 미션·프로모션</td><td class="p-2">확정 상품 교환</td></tr>
+                <tr class="bg-slate-50"><td class="p-2 font-bold">루비</td><td class="p-2">기존 유료 상품 등</td><td class="p-2">프리미엄 게임 콘텐츠</td></tr>
+                <tr><td class="p-2 font-bold">E-GOLD</td><td class="p-2">별도 적법한 적립 프로그램</td><td class="p-2">디지털 금 교환</td></tr>
+              </tbody>
+            </table>
+            <p class="text-[11px] text-slate-600">초기에는 <strong>응모권</strong>(무료 참여 획득 · 경품 추첨 · 매일 접속 이유)과 <strong>교환 포인트</strong>(제휴 미션 획득 · 확정 지급 · 꾸준한 활동 이유) 두 가지를 전면에 배치.</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-100"><tr><th class="p-2">항목</th><th class="p-2">현재</th><th class="p-2">개선안</th></tr></thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2 font-bold">참가비</td><td class="p-2">레빗 필요</td><td class="p-2 text-indigo-600 font-bold">무료</td></tr>
+                  <tr><td class="p-2 font-bold">패배</td><td class="p-2">참가비 손실 가능</td><td class="p-2">잔액 손실 없음</td></tr>
+                  <tr><td class="p-2 font-bold">참가 보상</td><td class="p-2">대회 보상 의존</td><td class="p-2">참여 목표 달성 보상</td></tr>
+                  <tr><td class="p-2 font-bold">승리 보상</td><td class="p-2">레빗 등</td><td class="p-2">경험치·랭킹·게임 아이템</td></tr>
+                  <tr><td class="p-2 font-bold">신규 유저 진입</td><td class="p-2">재화 보유량 영향</td><td class="p-2">바로 참여</td></tr>
+                  <tr><td class="p-2 font-bold">광고 시청</td><td class="p-2">부족 재화 확보</td><td class="p-2">선택형 추가 혜택</td></tr>
+                </tbody>
+              </table>
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-emerald-50"><tr><th class="p-2">누적 참가</th><th class="p-2">추가 응모권</th><th class="p-2">누적 응모권</th></tr></thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2">1회</td><td class="p-2">1장</td><td class="p-2 font-bold">1장</td></tr>
+                  <tr><td class="p-2">2회</td><td class="p-2">1장</td><td class="p-2 font-bold">2장</td></tr>
+                  <tr><td class="p-2">3회</td><td class="p-2">1장</td><td class="p-2 font-bold">3장</td></tr>
+                  <tr><td class="p-2">5회</td><td class="p-2">2장</td><td class="p-2 font-bold">5장</td></tr>
+                  <tr><td class="p-2">10회</td><td class="p-2">3장</td><td class="p-2 font-bold">8장</td></tr>
+                  <tr><td class="p-2">15회</td><td class="p-2">2장</td><td class="p-2 font-bold">10장</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Page 9 & 10 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">5. 응모상품 개선안 (월 2,576,000원) & 6. 교환상품 개선안</span><span class="text-[10px] text-slate-400 font-bold">09~10 / 17</span></div>
+            <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-100"><tr><th class="p-2">구분 / 경품 예시</th><th class="p-2">응모권</th><th class="p-2">당첨/주기</th><th class="p-2">월 예상비</th></tr></thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2">데일리 · 500원 편의점권</td><td class="p-2">1장</td><td class="p-2">50명 / 매일</td><td class="p-2 font-bold">750,000원</td></tr>
+                  <tr><td class="p-2">데일리 · 1,000원 금액권</td><td class="p-2">1장</td><td class="p-2">20명 / 매일</td><td class="p-2 font-bold">600,000원</td></tr>
+                  <tr><td class="p-2">데일리 · 커피 기프티콘(2천)</td><td class="p-2">2장</td><td class="p-2">10명 / 매일</td><td class="p-2 font-bold">600,000원</td></tr>
+                  <tr><td class="p-2">위클리 · 5,000원 상품권</td><td class="p-2">5장</td><td class="p-2">10명 / 매주</td><td class="p-2 font-bold">200,000원</td></tr>
+                  <tr><td class="p-2">위클리 · 치킨 기프티콘(2.3만)</td><td class="p-2">10장</td><td class="p-2">3명 / 매주</td><td class="p-2 font-bold">276,000원</td></tr>
+                  <tr><td class="p-2">먼슬리 · 5만원 상품권</td><td class="p-2">20장</td><td class="p-2">3명 / 매월</td><td class="p-2 font-bold">150,000원</td></tr>
+                  <tr class="bg-slate-100 font-black"><td class="p-2" colspan="3">월 합계 (고가 특별 경품·발송 수수료 제외)</td><td class="p-2">2,576,000원</td></tr>
+                </tbody>
+              </table>
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-amber-50"><tr><th class="p-2">교환 상품 (1P=1원 가정)</th><th class="p-2">포인트</th><th class="p-2">역할</th></tr></thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2">100원 상당 제휴 혜택</td><td class="p-2 font-bold">100P</td><td class="p-2">첫 교환 경험</td></tr>
+                  <tr><td class="p-2">500원 편의점 금액권</td><td class="p-2 font-bold">500P</td><td class="p-2">신규 유저 목표</td></tr>
+                  <tr><td class="p-2">1,000원 상품권</td><td class="p-2 font-bold">1,000P</td><td class="p-2">기본 교환</td></tr>
+                  <tr><td class="p-2">저가 커피</td><td class="p-2 font-bold">1,500~2,000P</td><td class="p-2">반복 교환</td></tr>
+                  <tr><td class="p-2">3,000원 / 5,000원 상품권</td><td class="p-2 font-bold">3,000 / 5,000P</td><td class="p-2">중간 / 장기 적립</td></tr>
+                  <tr><td class="p-2">10,000원 상품권</td><td class="p-2 font-bold">10,000P</td><td class="p-2">충성 유저</td></tr>
+                  <tr><td class="p-2">E-GOLD</td><td class="p-2 font-bold">시세 연동</td><td class="p-2">장기 목표</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px]">
+              <strong>교환소 화면 UI 예시:</strong> 내 버니포인트 380P · 편의점 500원 상품권 · <strong>120P만 더 모으면 교환! (76%)</strong> [120P 모으러 가기]
+            </div>
+          </div>
+
+          <!-- Page 11 & 12 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">7. 광고 수익성 강화 & 브랜드 스폰서 라운드</span><span class="text-[10px] text-slate-400 font-bold">11~12 / 17</span></div>
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-900 text-white"><tr><th class="p-2">광고 유형</th><th class="p-2">역할</th><th class="p-2">적용 위치</th><th class="p-2">우선순위</th></tr></thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2 font-bold">오퍼월·CPA</td><td class="p-2">성과형 광고 수익</td><td class="p-2">레빗일터</td><td class="p-2 text-amber-500">★★★★★</td></tr>
+                <tr class="bg-slate-50"><td class="p-2 font-bold">보상형 영상 광고</td><td class="p-2">게임 내 혜택 제공</td><td class="p-2">결과·아이템 화면</td><td class="p-2 text-amber-500">★★★★☆</td></tr>
+                <tr><td class="p-2 font-bold">브랜드 스폰서십</td><td class="p-2">경품비 및 광고비 확보</td><td class="p-2">대회·응모 이벤트</td><td class="p-2 text-amber-500">★★★★☆</td></tr>
+                <tr class="bg-slate-50"><td class="p-2 font-bold">배너·네이티브 광고</td><td class="p-2">기본 노출 수익</td><td class="p-2">로비·대기 화면</td><td class="p-2 text-amber-500">★★★☆☆</td></tr>
+                <tr><td class="p-2 font-bold">전면 광고</td><td class="p-2">추가 노출 수익</td><td class="p-2">자연스러운 화면 전환</td><td class="p-2 text-amber-500">★★☆☆☆</td></tr>
+              </tbody>
+            </table>
+            <p class="text-[11px] text-slate-600"><strong>② 브랜드 스폰서 라운드 예시:</strong> 오늘의 커피 대전(오후 8시 무료 가위바위보 · 커피 쿠폰 100개 증정). 제안 가능 상품: 대회 네이밍 광고, 대기 화면 브랜드 광고, 결과 화면 브랜드 노출, 공동 프로모션, 협찬 경품 이벤트, 브랜드 전용 캐릭터 및 배경.</p>
+          </div>
+
+          <!-- Page 13 & 14 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">8. 수익·비용 시뮬레이션 & 9. 광고·게임 정책 주의사항</span><span class="text-[10px] text-slate-400 font-bold">13~14 / 17</span></div>
+            <div class="grid sm:grid-cols-3 gap-2 text-center text-[11px]">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><span class="text-slate-500">보수적 (eCPM 3,000원)</span><p class="text-lg font-black mt-0.5">월 450만원</p><p class="text-slate-500">일 15만원 / 1인 15원</p><p class="text-emerald-700 font-bold">경품비 차감 후 192.4만원</p></div>
+              <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200"><span class="text-indigo-700 font-bold">중간 (eCPM 8,000원)</span><p class="text-lg font-black mt-0.5">월 1,200만원</p><p class="text-slate-500">일 40만원 / 1인 40원</p><p class="text-indigo-700 font-bold">경품비 차감 후 942.4만원</p></div>
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><span class="text-emerald-700 font-bold">높음 (eCPM 15,000원)</span><p class="text-lg font-black mt-0.5">월 2,250만원</p><p class="text-slate-500">일 75만원 / 1인 75원</p><p class="text-emerald-700 font-bold">경품비 차감 후 1,992.4만원</p></div>
+            </div>
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900">
+              <strong>확정 교환 보상이 위험할 수 있는 이유:</strong> 10,000명 × 매일 50원 = 일 50만원 / 월 1,500만원 지급 비용. 중간 시나리오 월 광고 수익(1,200만원) - 경품비(257.6만원) = <strong>예상 차액 -5,576,000원</strong>. 따라서 무료 게임 참여 보상과 확정 교환상품의 재원을 반드시 분리해야 함.
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 space-y-1">
+              <strong class="block">⚠️ 반드시 주의해야 하는 광고 및 게임 정책</strong>
+              <p>• <strong>Google AdMob:</strong> 보상형 광고를 통해 현금·상품권·실제 금·실물 경품 등 직접적 금전성 보상 제공 제한.</p>
+              <p>• <strong>Apple 앱스토어:</strong> 심사 지침 3.2.2 및 5.3 — 광고 표시가 주목적인 앱 제한, 경품 추첨/콘테스트 공식 규칙 요건.</p>
+              <p>• <strong>Google Play 및 국내 게임산업법 제28조:</strong> 실제 가치가 있는 상품을 얻기 위해 재화를 걸거나 게임 결과와 금전적 보상이 결합되는 구조 주의. 출시 전 법률 검토 및 등급분류 확인 권장.</p>
+            </div>
+          </div>
+
+          <!-- Page 15, 16, 17 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">10. 메인 화면 구조 · 11. 개발 우선순위 & KPI · 최종 의견</span><span class="text-[10px] text-slate-400 font-bold">15~17 / 17</span></div>
+            <p class="text-[11px] text-slate-700"><strong>홈 화면에서 바로 이해해야 할 3가지:</strong> ① 무료로 게임을 할 수 있다. ② 오늘 받을 수 있는 혜택이 있다. ③ 원하는 상품까지 얼마나 남았는지 알 수 있다.</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong class="block mb-1">실제 개발 우선순위 (1~9)</strong>
+                <ol class="list-decimal list-inside space-y-0.5 text-slate-700">
+                  <li>라운드전 참가비 무료화 (낮음~중간)</li>
+                  <li>참가 완료 누적 시스템 (중간)</li>
+                  <li>응모권 지급 시스템 (중간)</li>
+                  <li>소액 교환상품 추가 (낮음~중간)</li>
+                  <li>교환 목표 진행률 UI (낮음)</li>
+                  <li>레빗일터 메인 노출 (중간)</li>
+                  <li>오퍼월 미션 강화 (중간~높음)</li>
+                  <li>획득 경로별 재화 분리 (높음)</li>
+                  <li>브랜드 협찬 이벤트 (중간~높음)</li>
+                </ol>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong class="block mb-1">개편 후 1차 실험 KPI 목표</strong>
+                <ul class="space-y-0.5 text-slate-700">
+                  <li>• 신규 유저 첫 게임 참여율: <strong>80% 이상</strong></li>
+                  <li>• 첫날 응모 참여율: <strong>50% 이상</strong></li>
+                  <li>• 사용자당 일일 게임 참여: <strong>5회 이상</strong></li>
+                  <li>• 첫 교환까지 소요 기간: <strong>3~7일</strong></li>
+                  <li>• 다음 날 재방문율 D1: <strong>35% 이상</strong></li>
+                  <li>• 7일 차 재방문율 D7: <strong>15% 이상</strong></li>
+                  <li>• 보상 원가율: <strong>실제 순매출의 40% 이내</strong></li>
+                </ul>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950">
+              <strong>최종 의견:</strong> 가위바위보 라운드전 전면 무료화 · 패배 시 재화 차감 폐지 · 참가 응모권 일일 최대 10장 실험 · 승리 보상(랭킹/경험치/게임 아이템) · 경품 응모(소액 다수 당첨) · 확정 교환(500원 이하 확대) · 레빗일터 핵심 수익화 · 영상 광고(선택형 게임 혜택) · E-GOLD(장기 목표) · 고가 경품(브랜드 협찬 중심).
+            </div>
+          </div>
+        `
+      },
+      {
+        step: 'STEP 03',
+        shortTitle: '3. 내부회의 1216 (7p)',
+        badge: '7 Pages · 3_BunnyRoyal-내부회의 1216.pdf',
+        title: '버니로얄 게임 및 리워드 시스템 개편안',
+        subtitle: '2026. 12. 15 · 원문 전체 수록 (개편 목적 · 재화 이원화 · 일반/특별 라운드전 · 보상/비용 · 결정 과제)',
+        html: `
+          <!-- Page 1 & 2 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">BUNNY ROYAL / REWARD SYSTEM</span><span class="text-[10px] text-slate-400 font-bold">01~02 / 07</span></div>
+            <p class="font-bold text-slate-900">게임을 즐기면 응모권이 쌓이고, 제휴 미션에 참여하면 레빗이 쌓인다. 응모권으로는 경품에 응모하고, 레빗으로는 원하는 상품을 교환한다.</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong class="block mb-1">1. 핵심 목표</strong>
+                <ul class="space-y-0.5 text-slate-600">
+                  <li>• 신규 사용자의 게임 진입장벽 완화</li>
+                  <li>• 라운드전 참여율 및 활성 사용자 증가</li>
+                  <li>• 게임 패배에 따른 재화 손실 부담 최소화</li>
+                  <li>• 응모상품과 교환상품의 목적 명확화</li>
+                  <li>• 광고 참여 및 레빗 적립 동기 강화</li>
+                  <li>• 일간·주간·월간 보상을 통한 지속적 재방문 유도</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                <strong class="block mb-1">2. 재화 시스템 이원화</strong>
+                <p><strong>응모권:</strong> 라운드전 참가/순위 보상 획득 → 경품 응모 전용(추첨형)</p>
+                <p class="mt-1"><strong>레빗:</strong> 허용된 제휴 미션 획득 → 상품 교환(확정형), 특별 라운드전 참가 검토</p>
+              </div>
+            </div>
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-900 text-white"><tr><th class="p-2">항목</th><th class="p-2">기존</th><th class="p-2">변경안</th></tr></thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2 font-bold">일반 라운드전 참가</td><td class="p-2">레빗 소모</td><td class="p-2 text-indigo-600 font-bold">무료</td></tr>
+                <tr class="bg-slate-50"><td class="p-2 font-bold">특별 라운드전 참가</td><td class="p-2">레빗 소모</td><td class="p-2">레빗 소모 검토 (법률 검토 후 결정)</td></tr>
+                <tr><td class="p-2 font-bold">경품 응모</td><td class="p-2">레빗·응모권</td><td class="p-2 font-bold">응모권 전용</td></tr>
+                <tr class="bg-slate-50"><td class="p-2 font-bold">상품 교환</td><td class="p-2">레빗</td><td class="p-2">레빗 유지</td></tr>
+                <tr><td class="p-2 font-bold">일간 / 주간 / 월간 순위 보상</td><td class="p-2">기존 보상 방식</td><td class="p-2">응모권 차등 지급 / 월간 실물 기프티콘</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Page 3, 4, 5 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">4. 보상 시스템 · 5. 응모상품 · 6. 교환상품 · 7. 이용 흐름 · 8. 예상 비용</span><span class="text-[10px] text-slate-400 font-bold">03~05 / 07</span></div>
+            <table class="w-full text-center border-collapse text-[11px]">
+              <thead class="bg-slate-900 text-white"><tr><th class="p-2">순위</th><th class="p-2">일간 보상</th><th class="p-2">주간 보상</th><th class="p-2">월간 기프티콘</th></tr></thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-emerald-50/60 font-bold"><td class="p-2">1등</td><td>응모권 5장</td><td>응모권 10장</td><td>50,000원권</td></tr>
+                <tr><td class="p-2 font-bold">2등</td><td>응모권 3장</td><td>응모권 5장</td><td>30,000원권</td></tr>
+                <tr class="bg-emerald-50/60"><td class="p-2 font-bold">3등</td><td>응모권 1장</td><td>응모권 3장</td><td>10,000원권</td></tr>
+                <tr class="bg-slate-100 font-black"><td class="p-2">회당 합계 / 월간 지급량</td><td>9장 / 270장</td><td>18장 / 72장</td><td>90,000원 / 90,000원</td></tr>
+              </tbody>
+            </table>
+            <p class="text-[10px] text-slate-500">기본 참가 보상: 승패 무관 1장 지급 제안 (중도 이탈 미지급) · 월 30일, 주 4회 보상, 단일 통합 순위 기준.</p>
+            <div class="grid sm:grid-cols-3 gap-2 text-[11px]">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><strong>게임 중심</strong><br/>무료 라운드전 → 응모권 획득 → 순위 경쟁 → 경품 응모 → 다음 라운드전</div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><strong>앱테크 중심</strong><br/>광고/제휴 미션 → 레빗 적립 → 목표 상품 선택 → 교환 → 새 목표 설정</div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><strong>경쟁 중심</strong><br/>무료 라운드전 반복 → 순위 상승 → 일/주 보상 → 월간 기프티콘 획득</div>
+            </div>
+          </div>
+
+          <!-- Page 6 & 7 -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-600">9. 기대 효과 · 10. 추가 결정 사항 · 최종 개편 방향</span><span class="text-[10px] text-slate-400 font-bold">06~07 / 07</span></div>
+            <p class="text-[11px] text-slate-700"><strong>추가적으로 결정해야 할 사항:</strong> ① 라운드전 1회당 응모권 지급 수량 ② 하루 최대 응모권 획득 수량 ③ 응모권 유효기간 및 이월 여부 ④ 일간·주간·월간 순위 산정 기준 ⑤ 특별 라운드전 참가비와 보상 기준 ⑥ 기존 일반/전용 응모권 통합 여부 ⑦ 교환상품별 레빗 가격 재설정 ⑧ 부정 참여 및 자동 플레이 방지 ⑨ 실물 경품 연계 및 광고 보상 관련 정책 검토.</p>
+          </div>
+        `
+      },
+      {
+        step: 'STEP 04',
+        shortTitle: '4. 이커머스 전략 (8p)',
+        badge: '8 Pages · 4_BunnyRoyal-Ecommerce-Strategy.pdf',
+        title: '이커머스 트래픽 확보 전략',
+        subtitle: '무료 게임으로 유입, 앱테크로 재방문, 이커머스로 확장 · STRATEGY BRIEF / 2026.12',
+        html: `
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4 text-xs leading-relaxed">
+            <h3 class="text-base font-extrabold text-slate-900">01. 사업 방향 — 이커머스를 위한 사용자 기반 확보</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><strong class="text-indigo-600 block">01 유입</strong>가위바위보 무료화<br/>진입장벽 제거</div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><strong class="text-indigo-600 block">02 유지</strong>참여·성장·적립<br/>매일 방문할 이유</div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><strong class="text-indigo-600 block">03 수익화</strong>광고·제휴 미션<br/>운영 재원 확보</div>
+              <div class="p-4 rounded-2xl bg-slate-900 text-white"><strong class="text-amber-300 block">04 커머스</strong>상품 탐색·구매<br/>거래 매출 확대</div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 text-[11px]">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><strong class="text-indigo-700 block mb-1">1단계 / 유입</strong>라운드 무료화 · 참여 완료 누적 · 응모권 지급 검토</div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><strong class="text-indigo-700 block mb-1">2단계 / 유지·수익</strong>소액 교환 및 진행률 UI · 레빗일터/오퍼월 강화 · 재화 분리</div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><strong class="text-indigo-700 block mb-1">3단계 / 커머스</strong>브랜드 협찬/제휴 쇼핑 · 상품 탐색/구매 테스트 · 전환율/재구매 검증</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950">
+              <strong>07. 목표 및 결론:</strong> 유입·활성(첫 게임 80%+, 첫날 응모 50%+, 일 5회+) · 유지·비용(D1 35%+, D7 15%+, 첫 교환 3~7일, 원가율 40% 이내) · 커머스 검증(DAU·상품 클릭률·구매 전환율·재구매율·고객 획득비·거래 기여이익).
+            </div>
+          </div>
+        `
+      },
+      {
+        step: 'STEP 05',
+        shortTitle: '5. 콘텐츠 재설계 (8p)',
+        badge: '8 Pages · 5_BunnyRoyal-Content-Redesign-Plan.pdf',
+        title: '전략 변경에 따른 콘텐츠 재설계',
+        subtitle: '이커머스 사업을 위한 사용자 트래픽 확보 · INTERNAL MEETING / 2026.12.16',
+        html: `
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs leading-relaxed">
+            <h3 class="text-base font-extrabold text-slate-900">01~07. 전략 변경에 따른 콘텐츠 재설계 핵심 정리</h3>
+            <p class="text-slate-700">핵심 전략: <strong>게임은 유입, 리워드는 유지, 커머스는 확장.</strong> 일반 라운드전과 경품 응모에서 레빗 소모를 폐지하고, 응모권(추첨형)과 레빗(확정형)을 이원화합니다.</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong class="block mb-1 text-slate-900">보상 정책 미결정 사항</strong>
+                <ul class="space-y-0.5 text-slate-600">
+                  <li>• 참가당 지급량 · 일일 한도</li>
+                  <li>• 응모권 유효기간 · 이월</li>
+                  <li>• 일간·주간·월간 순위 기준</li>
+                  <li>• 일반·전용 응모권 통합 여부</li>
+                </ul>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong class="block mb-1 text-slate-900">운영 및 검증 과제</strong>
+                <ul class="space-y-0.5 text-slate-600">
+                  <li>• 특별 라운드전 참가비·보상</li>
+                  <li>• 교환상품별 레빗 가격</li>
+                  <li>• 부정 참여·자동 플레이 방지</li>
+                  <li>• 실물 경품·광고 정책 검토</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white p-7 rounded-3xl shadow-xl text-center space-y-4">
+            <span class="px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-extrabold">FINAL PROTOTYPE READY</span>
+            <h3 class="text-2xl font-black">무료 게임으로 유입, 앱테크로 유지,<br/>이커머스로 확장</h3>
+            <p class="text-xs sm:text-sm text-indigo-100 max-w-xl mx-auto leading-relaxed">
+              지금까지 검토한 5개 전략 문서(총 44페이지)를 바탕으로 구현된 <strong>버니로얄 프로토타입</strong>(광고 5종 · 가위바위보 · 라운드전 5라운드 실제 대결 · 순위 결과 발표 · 경품 40종)을 바로 체험해보세요.
+            </p>
+            <div class="pt-2">
+              <button type="button" onclick="openPrototypeModal()" class="px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-sm font-black shadow-lg transition">
+                🚀 버니로얄 프로토타입 열기
+              </button>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let activeDocIdx = 0;
+
+    function renderPortalTabs() {
+      const tabsEl = document.getElementById('doc-tabs');
+      tabsEl.innerHTML = DOCS.map((d, i) => `
+        <button type="button" onclick="selectDoc(${i})" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${i === activeDocIdx ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${d.shortTitle}
+        </button>
+      `).join('');
+    }
+
+    function renderActiveDoc() {
+      const doc = DOCS[activeDocIdx];
+      document.getElementById('doc-container').innerHTML = `
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">${doc.step}</span>
+            <span class="text-[11px] font-bold text-slate-400">${doc.badge}</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">${doc.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">${doc.subtitle}</p>
+        </div>
+        ${doc.html}
+      `;
+      document.getElementById('doc-step-indicator').textContent = `${activeDocIdx + 1} / ${DOCS.length}`;
+      document.getElementById('btn-prev-doc').disabled = activeDocIdx === 0;
+      document.getElementById('btn-next-doc').disabled = activeDocIdx === DOCS.length - 1;
+      document.getElementById('btn-prev-doc').classList.toggle('opacity-40', activeDocIdx === 0);
+      document.getElementById('btn-next-doc').classList.toggle('opacity-40', activeDocIdx === DOCS.length - 1);
+    }
+
+    function selectDoc(idx) {
+      activeDocIdx = Math.max(0, Math.min(DOCS.length - 1, idx));
+      renderPortalTabs();
+      renderActiveDoc();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeDoc(delta) {
+      selectDoc(activeDocIdx + delta);
+    }
+
+    function openPrototypeModal() {
+      document.getElementById('modal-prototype').classList.remove('hidden');
+      renderAllProto();
+    }
+
+    function closePrototypeModal() {
+      document.getElementById('modal-prototype').classList.add('hidden');
+    }
+
+    /* =========================================================================
+     * 2. 버니로얄 프로토타입 데이터 & 상태
+     * ========================================================================= */
+    const ADS_LIST = [
+      { id: 'ad_samsung', brand: '삼성전자', badge: '자급제 특가', title: '갤럭시 S26 울트라 자급제', subtitle: '즉시할인 + 정품 액세서리', price: '1,598,000원~', gradient: 'from-slate-900 to-blue-900', emoji: '📱', image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=400&q=80', url: 'https://www.samsung.com/sec/smartphones/galaxy-s/' },
+      { id: 'ad_coupang', brand: '쿠팡 로켓프레시', badge: '첫구매 웰컴딜', title: '신선식품 새벽배송 특가', subtitle: '최대 50% 할인 쿠폰팩', price: '9,900원~', gradient: 'from-rose-600 to-orange-500', emoji: '🥩', image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=400&q=80', url: 'https://www.coupang.com/np/categories/393760' },
+      { id: 'ad_oliveyoung', brand: '올리브영', badge: '오늘드림', title: '인기 스킨케어 기획전', subtitle: '수분·진정 베스트 랭킹', price: '18,900원~', gradient: 'from-emerald-600 to-cyan-600', emoji: '🧴', image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=400&q=80', url: 'https://www.oliveyoung.co.kr/store/main/getBestList.do' },
+      { id: 'ad_starbucks', brand: '스타벅스', badge: '시즌 한정', title: '시즌 음료 & 굿즈 컬렉션', subtitle: '보너스 별 적립 이벤트', price: '6,500원~', gradient: 'from-green-900 to-teal-900', emoji: '☕', image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=80', url: 'https://www.starbucks.co.kr/menu/drink_list.do' },
+      { id: 'ad_baemin', brand: '배달의민족', badge: '첫 달 0원', title: '배민클럽 첫달 무료 혜택', subtitle: '알뜰배달 배달팁 0원', price: '첫 달 0원', gradient: 'from-cyan-500 to-blue-600', emoji: '🛵', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80', url: 'https://www.baemin.com/' }
+    ];
+
+    const ROUND_MATCHES = [
+      { id: 'round_08', label: '오전 8시 라운드전', timeText: '매일 오전 08:00', prize: '스타벅스 아메리카노 T', emoji: '☕', image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80', baseReservedCount: 128 },
+      { id: 'round_13', label: '오후 1시 라운드전', timeText: '매일 오후 01:00', prize: '배달의민족 1만원권', emoji: '🛵', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80', baseReservedCount: 243 },
+      { id: 'round_19', label: '오후 7시 라운드전', timeText: '매일 오후 07:00', prize: 'BHC 뿌링클 세트', emoji: '🍗', image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80', baseReservedCount: 389 }
+    ];
+
+    const BOT_RANKINGS = {
+      daily: [{ name: '버니마스터', points: 14 }, { name: '행운토끼', points: 11 }, { name: '가위왕', points: 9 }],
+      weekly: [{ name: '챔피언버니', points: 48 }, { name: '연승도전', points: 39 }, { name: '럭키세븐', points: 31 }],
+      monthly: [{ name: '레전드버니', points: 142 }, { name: 'RPS고수', points: 128 }, { name: '골드토끼', points: 110 }]
+    };
+
+    const PRIZES_LIST = [
+      // [주간 경품 5개]
+      { id: 'w01', category: 'weekly', brand: 'Apple', name: 'AirPods Pro 2세대', cost: 8, emoji: '🎧', bg: 'from-slate-100 to-zinc-200', image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=400&q=80' },
+      { id: 'w02', category: 'weekly', brand: 'Dyson', name: '다이슨 슈퍼소닉 뉴럴', cost: 15, emoji: '💨', bg: 'from-fuchsia-100 to-pink-100', image: 'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=400&q=80' },
+      { id: 'w03', category: 'weekly', brand: 'Nintendo', name: '닌텐도 스위치 OLED', cost: 12, emoji: '🎮', bg: 'from-red-100 to-rose-100', image: 'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=400&q=80' },
+      { id: 'w04', category: 'weekly', brand: '신세계백화점', name: '신세계 상품권 10만원권', cost: 10, emoji: '💳', bg: 'from-amber-100 to-yellow-100', image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80' },
+      { id: 'w05', category: 'weekly', brand: 'Nespresso', name: '네스프레소 버츄오 팝', cost: 6, emoji: '☕', bg: 'from-orange-100 to-amber-100', image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=400&q=80' },
+
+      // [일일 경품 15개]
+      { id: 'd01', category: 'daily', brand: '배달의민족', name: '배달의민족 3만원권', cost: 4, emoji: '🛵', bg: 'from-cyan-100 to-teal-100', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd02', category: 'daily', brand: 'BHC치킨', name: 'BHC 뿌링클+콜라 세트', cost: 3, emoji: '🍗', bg: 'from-amber-100 to-orange-100', image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd03', category: 'daily', brand: '스타벅스', name: '스타벅스 케이크+아메리카노 세트', cost: 3, emoji: '🍰', bg: 'from-emerald-100 to-green-100', image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd04', category: 'daily', brand: '올리브영', name: '올리브영 기프트카드 2만원권', cost: 3, emoji: '💄', bg: 'from-lime-100 to-emerald-100', image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd05', category: 'daily', brand: '도미노피자', name: '도미노피자 포테이토 L', cost: 4, emoji: '🍕', bg: 'from-sky-100 to-blue-100', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd06', category: 'daily', brand: 'CGV', name: 'CGV 2D 영화관람권 2매', cost: 3, emoji: '🎬', bg: 'from-rose-100 to-red-100', image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd07', category: 'daily', brand: '교촌치킨', name: '교촌 허니콤보 세트', cost: 3, emoji: '🍖', bg: 'from-orange-100 to-amber-100', image: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd08', category: 'daily', brand: '설빙', name: '설빙 인절미빙수', cost: 2, emoji: '🍧', bg: 'from-stone-100 to-amber-100', image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd09', category: 'daily', brand: '파리바게뜨', name: '파리바게뜨 1만원권', cost: 2, emoji: '🥐', bg: 'from-blue-100 to-indigo-100', image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd10', category: 'daily', brand: '뚜레쥬르', name: '뚜레쥬르 1만원권', cost: 2, emoji: '🥖', bg: 'from-emerald-100 to-lime-100', image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd11', category: 'daily', brand: '투썸플레이스', name: '투썸 스트로베리 초콜릿 생크림', cost: 3, emoji: '🎂', bg: 'from-stone-200 to-neutral-100', image: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd12', category: 'daily', brand: 'GS25', name: 'GS25 모바일 상품권 1만원권', cost: 2, emoji: '🏪', bg: 'from-sky-100 to-cyan-100', image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd13', category: 'daily', brand: 'CU', name: 'CU 모바일 상품권 1만원권', cost: 2, emoji: '🏬', bg: 'from-purple-100 to-violet-100', image: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd14', category: 'daily', brand: '네이버페이', name: '네이버페이 포인트 1만원권', cost: 2, emoji: '💚', bg: 'from-emerald-100 to-teal-100', image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=400&q=80' },
+      { id: 'd15', category: 'daily', brand: '카카오페이', name: '카카오페이 상품권 1만원권', cost: 2, emoji: '💛', bg: 'from-yellow-100 to-amber-100', image: 'https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?auto=format&fit=crop&w=400&q=80' },
+
+      // [즉시당첨 20개]
+      { id: 'i01', category: 'instant', brand: '스타벅스', name: '스타벅스 아메리카노 T', cost: 2, emoji: '☕', bg: 'from-emerald-100 to-teal-100', image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i02', category: 'instant', brand: '메가MGC커피', name: '메가MGC커피 아메리카노', cost: 1, emoji: '🥤', bg: 'from-yellow-100 to-amber-100', image: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i03', category: 'instant', brand: '컴포즈커피', name: '컴포즈커피 아메리카노', cost: 1, emoji: '🧊', bg: 'from-amber-100 to-yellow-100', image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i04', category: 'instant', brand: '빽다방', name: '빽다방 앗!메리카노', cost: 1, emoji: '☕', bg: 'from-blue-100 to-sky-100', image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i05', category: 'instant', brand: 'CU', name: 'CU 3,000원권', cost: 1, emoji: '🏪', bg: 'from-purple-100 to-violet-100', image: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i06', category: 'instant', brand: 'GS25', name: 'GS25 3,000원권', cost: 1, emoji: '🎫', bg: 'from-sky-100 to-blue-100', image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i07', category: 'instant', brand: '세븐일레븐', name: '세븐일레븐 3,000원권', cost: 1, emoji: '🏬', bg: 'from-emerald-100 to-green-100', image: 'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i08', category: 'instant', brand: '빙그레', name: '빙그레 바나나맛우유', cost: 1, emoji: '🍌', bg: 'from-yellow-100 to-lime-100', image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i09', category: 'instant', brand: '농심', name: '농심 신라면 컵', cost: 1, emoji: '🍜', bg: 'from-red-100 to-rose-100', image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i10', category: 'instant', brand: '페레로로쉐', name: '페레로로쉐 3구', cost: 1, emoji: '🍫', bg: 'from-amber-100 to-orange-100', image: 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i11', category: 'instant', brand: '광동제약', name: '비타500 100ml', cost: 1, emoji: '🍊', bg: 'from-orange-100 to-amber-100', image: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i12', category: 'instant', brand: '동아제약', name: '박카스F', cost: 1, emoji: '⚡', bg: 'from-blue-100 to-indigo-100', image: 'https://images.unsplash.com/photo-1622543925917-763c34d1a86e?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i13', category: 'instant', brand: '동아오츠카', name: '포카리스웨트 500ml', cost: 1, emoji: '💧', bg: 'from-sky-100 to-cyan-100', image: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i14', category: 'instant', brand: '코카콜라', name: '코카콜라 350ml', cost: 1, emoji: '🥤', bg: 'from-rose-100 to-red-100', image: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i15', category: 'instant', brand: '롯데리아', name: '롯데리아 치즈스틱', cost: 1, emoji: '🧀', bg: 'from-amber-100 to-yellow-100', image: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i16', category: 'instant', brand: '배스킨라빈스', name: '배스킨라빈스 싱글레귤러', cost: 2, emoji: '🍨', bg: 'from-pink-100 to-rose-100', image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i17', category: 'instant', brand: '이디야커피', name: '이디야 아메리카노', cost: 1, emoji: '🥤', bg: 'from-indigo-100 to-blue-100', image: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i18', category: 'instant', brand: '공차', name: '공차 블랙밀크티', cost: 2, emoji: '🧋', bg: 'from-rose-100 to-pink-100', image: 'https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i19', category: 'instant', brand: '네이버페이', name: '네이버페이 1,000원', cost: 1, emoji: '💚', bg: 'from-green-100 to-emerald-100', image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=400&q=80' },
+      { id: 'i20', category: 'instant', brand: '해피콘', name: '해피콘 2,000원권', cost: 1, emoji: '🎁', bg: 'from-pink-100 to-orange-100', image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=80' }
+    ];
+
+    const GLOBAL_STORAGE_KEY = 'rewardpick_portal_global_v2';
+    const DAILY_STORAGE_PREFIX = 'rewardpick_portal_daily_v2_';
+    const WATCH_AD_MAX = 5;
+    const RPS_AD_MAX = 5;
+
+    function getDateKeyByOffset(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    let globalState = { dayOffset: 0, tickets: 2, entryCounts: {}, remainingStock: {}, history: [], myPoints: { daily: 0, weekly: 0, monthly: 0 } };
+    let dailyState = { dateKey: getDateKeyByOffset(0), claimedAdIds: [], pendingAd: null, watchAdCount: 0, rpsFreeUsed: false, rpsAdCount: 0, reservedRoundIds: [] };
+    let currentCategory = 'weekly';
+    let currentSlideIndex = 0;
+    let activeRankTab = 'daily';
+    let selectedRoundId = null;
+    let isVideoPlaying = false;
+    let isRpsPlaying = false;
+    let isRpsRematch = false;
+    let rpSession = { active: false, round: 1, maxRounds: 5, score: 0, matchLabel: '', matchId: '' };
+
+    function getTotalStock(cat) { return cat === 'instant' ? 5 : 1; }
+    function getRemainingStock(p) {
+      const t = getTotalStock(p.category);
+      if (typeof globalState.remainingStock[p.id] !== 'number') globalState.remainingStock[p.id] = t;
+      return Math.max(0, Math.min(t, globalState.remainingStock[p.id]));
+    }
+    function saveGlobalState() { try { localStorage.setItem(GLOBAL_STORAGE_KEY, JSON.stringify(globalState)); } catch (e) {} }
+    function saveDailyState() { try { localStorage.setItem(DAILY_STORAGE_PREFIX + dailyState.dateKey, JSON.stringify(dailyState)); } catch (e) {} }
+    function loadAllState() {
+      try {
+        const g = JSON.parse(localStorage.getItem(GLOBAL_STORAGE_KEY) || 'null');
+        if (g) globalState = { ...globalState, ...g, myPoints: { daily: 0, weekly: 0, monthly: 0, ...(g.myPoints || {}) } };
+      } catch (e) {}
+      const dk = getDateKeyByOffset(globalState.dayOffset);
+      try {
+        const d = JSON.parse(localStorage.getItem(DAILY_STORAGE_PREFIX + dk) || 'null');
+        dailyState = d ? { dateKey: dk, claimedAdIds: d.claimedAdIds || [], pendingAd: d.pendingAd || null, watchAdCount: d.watchAdCount || 0, rpsFreeUsed: !!d.rpsFreeUsed, rpsAdCount: d.rpsAdCount || 0, reservedRoundIds: d.reservedRoundIds || [] }
+          : { dateKey: dk, claimedAdIds: [], pendingAd: null, watchAdCount: 0, rpsFreeUsed: false, rpsAdCount: 0, reservedRoundIds: [] };
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const area = document.getElementById('toast-area');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold shadow-xl animate-pop-in text-center';
+      el.textContent = msg;
+      area.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2500);
+    }
+
+    function bounceTicketBadge() {
+      const b = document.getElementById('ticket-counter-badge');
+      b.classList.remove('animate-ticket-bounce');
+      void b.offsetWidth;
+      b.classList.add('animate-ticket-bounce');
+    }
+
+    function renderAllProto() {
+      renderHeader();
+      renderPendingBanner();
+      renderAdSlider();
+      renderBonusZone();
+      renderRoundMatches();
+      renderRoundRanking();
+      renderPrizeGrid();
+    }
+
+    function renderHeader() {
+      document.getElementById('ticket-count-text').textContent = globalState.tickets;
+      document.getElementById('history-count-badge').textContent = globalState.history.length;
+      document.getElementById('today-date-text').textContent = dailyState.dateKey;
+      document.getElementById('daily-progress-pill').textContent = `오늘 참여 ${dailyState.claimedAdIds.length}/${ADS_LIST.length}`;
+    }
+
+    function renderPendingBanner() {
+      const banner = document.getElementById('pending-status-banner');
+      if (!dailyState.pendingAd) { banner.classList.add('hidden'); return; }
+      const ad = ADS_LIST.find(x => x.id === dailyState.pendingAd.adId);
+      if (!ad) { banner.classList.add('hidden'); return; }
+      document.getElementById('pending-ad-title').textContent = `${ad.brand} · ${ad.title}`;
+      document.getElementById('pending-fallback-link').href = ad.url;
+      banner.classList.remove('hidden');
+    }
+
+    function renderAdSlider() {
+      const slider = document.getElementById('ad-slider');
+      const dots = document.getElementById('ad-dots');
+      slider.innerHTML = ADS_LIST.map(ad => {
+        const done = dailyState.claimedAdIds.includes(ad.id);
+        return `
+          <article data-ad-id="${ad.id}" class="ad-card snap-center shrink-0 w-[84%] rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm cursor-pointer">
+            <div class="relative h-28 bg-gradient-to-br ${ad.gradient}">
+              <img src="${ad.image}" alt="${ad.brand}" class="w-full h-full object-cover pointer-events-none" onerror="this.style.display='none';" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/40 pointer-events-none"></div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-white/95 text-[9px] font-extrabold pointer-events-none">${ad.badge}</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9px] font-extrabold pointer-events-none ${done ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-slate-950'}">${done ? '참여완료 ✓' : '+1 응모권'}</span>
+              <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-slate-950/75 text-white text-[10px] font-extrabold pointer-events-none">${ad.price}</span>
+            </div>
+            <div class="p-3 pointer-events-none">
+              <h4 class="text-xs font-extrabold text-slate-900 truncate">${ad.title}</h4>
+              <p class="text-[10px] text-slate-500 truncate mt-0.5">${ad.subtitle}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+      dots.innerHTML = ADS_LIST.map((_, i) => `<button type="button" data-dot-idx="${i}" aria-label="${i + 1}번 광고" class="ad-dot h-1.5 rounded-full transition-all duration-300 ${i === currentSlideIndex ? 'w-4 bg-indigo-600' : 'w-1.5 bg-slate-300'}"></button>`).join('');
+      dots.querySelectorAll('.ad-dot').forEach(dot => {
+        dot.addEventListener('click', () => scrollToSlide(Number(dot.getAttribute('data-dot-idx'))));
+      });
+      slider.querySelectorAll('.ad-card').forEach(c => {
+        let downX = 0, downY = 0;
+        c.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+        c.addEventListener('pointerup', e => {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) < 10) {
+            handleAdCardClick(c.getAttribute('data-ad-id'));
+          }
+        });
+      });
+    }
+
+    function scrollToSlide(index) {
+      const sliderEl = document.getElementById('ad-slider');
+      const cards = sliderEl.querySelectorAll('.ad-card');
+      if (!cards.length) return;
+      currentSlideIndex = Math.max(0, Math.min(index, cards.length - 1));
+      sliderEl.scrollTo({ left: cards[currentSlideIndex].offsetLeft - 16, behavior: 'smooth' });
+      updateDotsUI();
+    }
+
+    function updateDotsUI() {
+      document.querySelectorAll('.ad-dot').forEach((dot, i) => {
+        dot.className = `ad-dot h-1.5 rounded-full transition-all duration-300 ${i === currentSlideIndex ? 'w-4 bg-indigo-600' : 'w-1.5 bg-slate-300'}`;
+      });
+    }
+
+    function setupMouseDragSlider(sliderEl) {
+      let isDown = false, startX = 0, startScrollLeft = 0;
+      sliderEl.addEventListener('mousedown', e => {
+        isDown = true;
+        startX = e.pageX - sliderEl.offsetLeft;
+        startScrollLeft = sliderEl.scrollLeft;
+      });
+      window.addEventListener('mouseup', () => { isDown = false; });
+      sliderEl.addEventListener('mousemove', e => {
+        if (!isDown) return;
+        const walk = (e.pageX - sliderEl.offsetLeft - startX) * 1.4;
+        if (Math.abs(walk) >= 8) {
+          e.preventDefault();
+          sliderEl.scrollLeft = startScrollLeft - walk;
+        }
+      });
+    }
+
+    function handleAdCardClick(adId) {
+      const ad = ADS_LIST.find(x => x.id === adId);
+      if (!ad) return;
+      if (dailyState.claimedAdIds.includes(adId)) {
+        document.getElementById('btn-dup-view-only').href = ad.url;
+        document.getElementById('modal-duplicate').classList.remove('hidden');
+        return;
+      }
+      dailyState.pendingAd = { adId, dateKey: dailyState.dateKey };
+      saveDailyState();
+      renderPendingBanner();
+      try { window.open(ad.url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+    }
+
+    function verifyPendingAd() {
+      if (!dailyState.pendingAd) return;
+      const adId = dailyState.pendingAd.adId;
+      if (!dailyState.claimedAdIds.includes(adId)) {
+        dailyState.claimedAdIds.push(adId);
+        globalState.tickets += 1;
+      }
+      dailyState.pendingAd = null;
+      saveDailyState();
+      saveGlobalState();
+      renderAllProto();
+      bounceTicketBadge();
+      showToast('🎉 광고 방문 확인 완료! 응모권 +1장 지급!');
+    }
+
+    function renderBonusZone() {
+      const leftW = Math.max(0, WATCH_AD_MAX - dailyState.watchAdCount);
+      document.getElementById('watch-ad-badge').textContent = leftW > 0 ? `${leftW}/${WATCH_AD_MAX}` : '완료';
+      const wBtn = document.getElementById('btn-watch-ad');
+      wBtn.disabled = leftW <= 0;
+      wBtn.className = leftW > 0 ? 'shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold' : 'shrink-0 px-3 py-2 rounded-xl bg-slate-200 text-slate-400 text-[11px] font-extrabold';
+      document.getElementById('rps-free-badge').textContent = dailyState.rpsFreeUsed ? '무료 소진' : '무료 1/1';
+      document.getElementById('rps-ad-badge').textContent = `광고 ${dailyState.rpsAdCount}/${RPS_AD_MAX}`;
+      const exhausted = dailyState.rpsFreeUsed && dailyState.rpsAdCount >= RPS_AD_MAX;
+      document.getElementById('rps-status-hint').textContent = isRpsRematch ? '🔄 무승부! 승패가 나올 때까지 무료 재대결!' : (exhausted ? '오늘 도전 완료' : (!dailyState.rpsFreeUsed ? '오늘의 무료 1회 도전 가능!' : '선택 시 3초 광고 후 도전'));
+      document.querySelectorAll('.rps-btn').forEach(b => { b.disabled = exhausted && !isRpsRematch; });
+    }
+
+    function openVideoAd(title, desc, cb) {
+      if (isVideoPlaying) return;
+      isVideoPlaying = true;
+      document.getElementById('video-modal-title').textContent = title;
+      document.getElementById('video-modal-desc').textContent = desc;
+      const bar = document.getElementById('video-progress-bar');
+      const txt = document.getElementById('video-countdown-text');
+      document.getElementById('modal-reward-video').classList.remove('hidden');
+      const start = Date.now();
+      const timer = setInterval(() => {
+        const elapsed = Date.now() - start;
+        bar.style.width = `${Math.min(100, elapsed / 30)}%`;
+        txt.textContent = `${Math.max(0, Math.ceil((3000 - elapsed) / 1000))}초 남음`;
+        if (elapsed >= 3000) {
+          clearInterval(timer);
+          document.getElementById('modal-reward-video').classList.add('hidden');
+          isVideoPlaying = false;
+          cb();
+        }
+      }, 60);
+    }
+
+    function handleRpsChallenge(choice) {
+      if (isRpsPlaying || isVideoPlaying) return;
+      if (isRpsRematch) runRpsChallenge(choice, null);
+      else if (!dailyState.rpsFreeUsed) runRpsChallenge(choice, true);
+      else if (dailyState.rpsAdCount < RPS_AD_MAX) openVideoAd('가위바위보 광고 시청 중', '완료 시 즉시 대결합니다!', () => runRpsChallenge(choice, false));
+    }
+
+    function runRpsChallenge(choice, isFree) {
+      isRpsPlaying = true;
+      const map = { scissors: '✌️', rock: '✊', paper: '✋' };
+      const arr = ['scissors', 'rock', 'paper'];
+      document.getElementById('rps-player-slot').textContent = map[choice];
+      const aiSlot = document.getElementById('rps-ai-slot');
+      aiSlot.classList.add('animate-rps-shake');
+      setTimeout(() => {
+        aiSlot.classList.remove('animate-rps-shake');
+        const ai = arr[Math.floor(Math.random() * 3)];
+        aiSlot.textContent = map[ai];
+        if (choice === ai) {
+          isRpsRematch = true;
+          document.getElementById('rps-result-text').textContent = '무승부!';
+          document.getElementById('rps-result-sub').textContent = '승패가 나올 때까지!';
+        } else {
+          if (isFree === true) dailyState.rpsFreeUsed = true;
+          else if (isFree === false) dailyState.rpsAdCount += 1;
+          else if (isRpsRematch) { if (!dailyState.rpsFreeUsed) dailyState.rpsFreeUsed = true; else dailyState.rpsAdCount += 1; }
+          isRpsRematch = false;
+          const win = (choice === 'scissors' && ai === 'paper') || (choice === 'rock' && ai === 'scissors') || (choice === 'paper' && ai === 'rock');
+          if (win) {
+            globalState.tickets += 1;
+            document.getElementById('rps-result-text').textContent = '승리! +1장';
+            bounceTicketBadge();
+          } else {
+            document.getElementById('rps-result-text').textContent = '패배';
+          }
+          document.getElementById('rps-result-sub').textContent = win ? '응모권 획득' : '다음 기회에';
+        }
+        saveDailyState();
+        saveGlobalState();
+        renderHeader();
+        renderBonusZone();
+        isRpsPlaying = false;
+      }, 450);
+    }
+
+    function renderRoundMatches() {
+      const list = document.getElementById('round-match-list');
+      list.innerHTML = ROUND_MATCHES.map(m => {
+        const isR = dailyState.reservedRoundIds.includes(m.id);
+        const cnt = m.baseReservedCount + (isR ? 1 : 0);
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="${m.image}" alt="${m.prize}" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="flex items-center gap-1"><strong class="text-[11px] truncate">${m.label}</strong>${isR ? '<span class="px-1 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold">예약됨</span>' : ''}</div>
+                <p class="text-[10px] text-slate-500 truncate">${m.prize} · 🔥 ${cnt}명</p>
+              </div>
+            </div>
+            <button type="button" onclick="openRoundDetailModal('${m.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold">상세보기</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRoundRanking() {
+      const el = document.getElementById('ranking-board-list');
+      const myPts = globalState.myPoints[activeRankTab] || 0;
+      const rows = [...BOT_RANKINGS[activeRankTab].map(b => ({ ...b, isMe: false })), { name: '나 (My Account)', points: myPts, isMe: true }].sort((a, b) => b.points - a.points);
+      const rewardMap = { daily: ['응모권 5장', '응모권 3장', '응모권 1장'], weekly: ['응모권 10장', '응모권 5장', '응모권 3장'], monthly: ['50,000원권', '30,000원권', '10,000원권'] }[activeRankTab];
+      el.innerHTML = rows.map((r, i) => `
+        <div class="px-3 py-2 rounded-xl flex items-center justify-between text-[11px] ${r.isMe ? 'bg-indigo-50 border border-indigo-200 font-extrabold text-indigo-900' : 'bg-slate-50 border border-slate-100 text-slate-700'}">
+          <span><strong>${i + 1}위</strong> ${r.name}</span>
+          <span><strong>${r.points}점</strong> · <span class="text-[10px] text-emerald-700">${i < 3 ? rewardMap[i] : '참가 1장'}</span></span>
+        </div>
+      `).join('');
+    }
+
+    function openRoundDetailModal(id) {
+      const m = ROUND_MATCHES.find(x => x.id === id);
+      if (!m) return;
+      selectedRoundId = id;
+      const isR = dailyState.reservedRoundIds.includes(id);
+      const cnt = m.baseReservedCount + (isR ? 1 : 0);
+      document.getElementById('round-modal-title').textContent = m.label;
+      document.getElementById('round-modal-time').textContent = m.timeText;
+      document.getElementById('round-modal-prize').textContent = m.prize;
+      const prizeImg = document.getElementById('round-modal-prize-img');
+      const prizeEmoji = document.getElementById('round-modal-prize-emoji');
+      prizeEmoji.textContent = m.emoji;
+      prizeEmoji.classList.add('hidden');
+      prizeImg.classList.remove('hidden');
+      prizeImg.src = m.image;
+      document.getElementById('round-modal-prize-tag').textContent = `1등 상품 · ${m.prize}`;
+      document.getElementById('round-modal-reserved-badge').textContent = `🔥 현재 ${cnt}명 예약 중`;
+      document.getElementById('btn-round-reserve').textContent = isR ? '예약 취소' : '예약하기';
+      document.getElementById('btn-round-play-now').classList.toggle('hidden', !isR);
+      document.getElementById('modal-round-detail').classList.remove('hidden');
+    }
+
+    function toggleRoundReservation() {
+      if (!selectedRoundId) return;
+      const i = dailyState.reservedRoundIds.indexOf(selectedRoundId);
+      if (i === -1) { dailyState.reservedRoundIds.push(selectedRoundId); showToast('✅ 예약 완료! [지금 참여하기]가 열렸습니다.'); }
+      else { dailyState.reservedRoundIds.splice(i, 1); showToast('예약이 취소되었습니다.'); }
+      saveDailyState();
+      renderRoundMatches();
+      openRoundDetailModal(selectedRoundId);
+    }
+
+    function startRoundMatch(matchId) {
+      const m = ROUND_MATCHES.find(x => x.id === matchId);
+      if (!m) return;
+      rpSession = { active: true, round: 1, maxRounds: 5, score: 0, matchLabel: m.label, matchId: m.id };
+      document.getElementById('modal-round-detail').classList.add('hidden');
+      document.getElementById('rp-match-title').textContent = m.label;
+      document.getElementById('rp-round-badge').textContent = '1 / 5 라운드';
+      document.getElementById('rp-score-badge').textContent = '누적 0점';
+      document.getElementById('rp-player-emoji').textContent = '❔';
+      document.getElementById('rp-bot-emoji').textContent = '🤖';
+      document.getElementById('rp-result-label').textContent = 'VS';
+      document.getElementById('rp-result-pts').textContent = '승 +3 / 무 +1 / 패 0';
+      document.getElementById('modal-round-play').classList.remove('hidden');
+    }
+
+    function playRoundTurn(choice) {
+      if (!rpSession.active) return;
+      const emojiMap = { scissors: '✌️', rock: '✊', paper: '✋' };
+      const bot = ['scissors', 'rock', 'paper'][Math.floor(Math.random() * 3)];
+      document.getElementById('rp-player-emoji').textContent = emojiMap[choice];
+      document.getElementById('rp-bot-emoji').textContent = emojiMap[bot];
+      let pts = 0, label = '패배 (0점)';
+      if (choice === bot) { pts = 1; label = '무승부 (+1점)'; }
+      else if ((choice === 'scissors' && bot === 'paper') || (choice === 'rock' && bot === 'scissors') || (choice === 'paper' && bot === 'rock')) { pts = 3; label = '승리 (+3점)'; }
+      rpSession.score += pts;
+      document.getElementById('rp-result-label').textContent = label;
+      document.getElementById('rp-score-badge').textContent = `누적 ${rpSession.score}점`;
+
+      if (rpSession.round >= rpSession.maxRounds) {
+        rpSession.active = false;
+        const finalScore = rpSession.score;
+        const matchObj = ROUND_MATCHES.find(x => x.id === rpSession.matchId) || ROUND_MATCHES[0];
+        let rankText = '순위 외', bonusTickets = 0;
+        if (finalScore >= 10) { rankText = '1위'; bonusTickets = 5; }
+        else if (finalScore >= 7) { rankText = '2등'; bonusTickets = 3; }
+        else if (finalScore >= 5) { rankText = '3등'; bonusTickets = 1; }
+        const totalRewardTickets = 1 + bonusTickets;
+        globalState.myPoints.daily += finalScore;
+        globalState.myPoints.weekly += finalScore;
+        globalState.myPoints.monthly += finalScore;
+        globalState.tickets += totalRewardTickets;
+        globalState.history.unshift({
+          name: `${matchObj.label} (${finalScore}점 · ${rankText})`,
+          categoryLabel: '라운드전',
+          result: finalScore >= 10 ? '1위 당첨🎉' : (bonusTickets > 0 ? `${rankText} (+${totalRewardTickets}장)` : '참가 (+1장)'),
+          date: dailyState.dateKey,
+          prizeName: finalScore >= 10 ? matchObj.prize : '',
+          prizeImage: finalScore >= 10 ? matchObj.image : '',
+          prizeEmoji: finalScore >= 10 ? matchObj.emoji : ''
+        });
+        saveGlobalState();
+        setTimeout(() => {
+          document.getElementById('modal-round-play').classList.add('hidden');
+          renderHeader();
+          renderRoundRanking();
+          bounceTicketBadge();
+          openRoundResultModal(matchObj, finalScore, rankText, bonusTickets, totalRewardTickets);
+        }, 550);
+      } else {
+        rpSession.round += 1;
+        setTimeout(() => { document.getElementById('rp-round-badge').textContent = `${rpSession.round} / 5 라운드`; }, 300);
+      }
+    }
+
+    function openRoundResultModal(matchObj, score, rankText, bonusTickets, totalTickets) {
+      const card = document.getElementById('modal-round-result-card');
+      if (score >= 10) {
+        card.innerHTML = `
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">🏆 최종 1위 달성! (${score}점)</span>
+          <h3 class="text-lg font-black text-slate-900 mt-2">축하합니다!</h3>
+          <div class="mt-3 w-full h-36 rounded-2xl overflow-hidden relative border border-amber-200 bg-slate-100">
+            <img src="${matchObj.image}" alt="${matchObj.prize}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent"></div>
+            <span class="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-[11px] font-extrabold">1등 경품 · ${matchObj.prize}</span>
+          </div>
+          <div class="mt-3 p-3 rounded-2xl bg-indigo-50 text-xs text-indigo-900 font-bold">🎟️ 기본 1장 + 1위 보너스 ${bonusTickets}장 = 총 +${totalTickets}장 지급!</div>
+          <button type="button" onclick="document.getElementById('modal-round-result').classList.add('hidden')" class="mt-4 w-full py-3 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">확인</button>
+        `;
+      } else if (score >= 5) {
+        card.innerHTML = `
+          <div class="text-4xl mb-2">${rankText === '2등' ? '🥈' : '🥉'}</div>
+          <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">최종 ${rankText} (${score}점)</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-2">${rankText} 달성! 축하합니다</h3>
+          <div class="mt-3 p-3 rounded-2xl bg-emerald-50 text-sm font-black text-emerald-700">🎟️ 획득 응모권 총 +${totalTickets}장</div>
+          <button type="button" onclick="document.getElementById('modal-round-result').classList.add('hidden')" class="mt-4 w-full py-3 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">확인</button>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="text-4xl mb-2">🎟️</div>
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-extrabold">5라운드 완주 (${score}점)</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-2">참여 보상 응모권 획득!</h3>
+          <div class="mt-3 p-3 rounded-2xl bg-indigo-50 text-sm font-black text-indigo-700">🎟️ 참여 보상 응모권 +1장</div>
+          <button type="button" onclick="document.getElementById('modal-round-result').classList.add('hidden')" class="mt-4 w-full py-3 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">확인</button>
+        `;
+      }
+      document.getElementById('modal-round-result').classList.remove('hidden');
+    }
+
+    function renderPrizeGrid() {
+      const sub = { weekly: '주간 경품 (5종 · 재고 1/1)', daily: '일일 경품 (15종 · 재고 1/1)', instant: '즉시당첨 (20종 · 재고 5/5)' };
+      document.getElementById('tab-subtitle').textContent = sub[currentCategory];
+      const items = PRIZES_LIST.filter(p => p.category === currentCategory);
+      document.getElementById('prize-grid').innerHTML = items.map(p => {
+        const rem = getRemainingStock(p), tot = getTotalStock(p.category), sold = rem <= 0;
+        return `
+          <div class="bg-white rounded-2xl p-2.5 border border-slate-200 flex flex-col justify-between ${sold ? 'opacity-65' : ''}">
+            <div>
+              <div class="flex justify-between text-[9px] font-bold mb-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${p.brand}</span>
+                <span class="${sold ? 'text-slate-400' : 'text-emerald-700'}">${rem}/${tot}</span>
+              </div>
+              <div class="h-20 rounded-xl overflow-hidden bg-slate-100 mb-2">
+                <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" />
+              </div>
+              <h4 class="text-[11px] font-extrabold text-slate-800 line-clamp-2 min-h-[30px]">${p.name}</h4>
+            </div>
+            <button type="button" ${sold ? 'disabled' : ''} onclick="enterPrize('${p.id}')" class="mt-2 w-full py-2 rounded-xl text-[11px] font-extrabold ${sold ? 'bg-slate-200 text-slate-500' : 'bg-indigo-600 text-white'}">
+              ${sold ? '마감/소진' : `응모하기 (🎟️${p.cost})`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enterPrize(id) {
+      const p = PRIZES_LIST.find(x => x.id === id);
+      if (!p) return;
+      const tot = getTotalStock(p.category);
+      if (getRemainingStock(p) <= 0) { showToast('이미 소진/마감된 경품입니다.'); return; }
+
+      const raffleModal = document.getElementById('modal-raffle');
+      const raffleCard = document.getElementById('modal-raffle-card');
+
+      if (globalState.tickets < p.cost) {
+        raffleCard.innerHTML = `
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-3xl flex items-center justify-center mx-auto mb-3">🎟️</div>
+          <h3 class="text-base font-extrabold text-slate-900">응모권이 부족해요!</h3>
+          <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+            <strong>${p.name}</strong> 응모에는 <span class="text-indigo-600 font-extrabold">${p.cost}장</span>이 필요합니다.<br/>
+            (현재 보유: <strong>${globalState.tickets}장</strong>)
+          </p>
+          <button type="button" onclick="closeRaffleModal()" class="mt-5 w-full py-3 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">확인</button>
+        `;
+        raffleModal.classList.remove('hidden');
+        return;
+      }
+
+      globalState.tickets -= p.cost;
+      globalState.entryCounts[p.id] = (globalState.entryCounts[p.id] || 0) + 1;
+      saveGlobalState();
+      renderHeader();
+      renderPrizeGrid();
+
+      if (p.category === 'instant') {
+        raffleCard.innerHTML = `
+          <div class="w-16 h-16 rounded-2xl bg-amber-50 text-4xl flex items-center justify-center mx-auto mb-3 animate-slot-spin">🎁</div>
+          <h3 class="text-base font-extrabold text-slate-900">즉시당첨 결과 확인 중...</h3>
+          <p class="text-xs text-slate-500 mt-1">${p.name}</p>
+        `;
+        raffleModal.classList.remove('hidden');
+
+        setTimeout(() => {
+          const isWin = Math.random() < 0.65;
+          let rem = getRemainingStock(p);
+          if (isWin) {
+            rem = Math.max(0, rem - 1);
+            globalState.remainingStock[p.id] = rem;
+          }
+          globalState.history.unshift({
+            name: p.name,
+            categoryLabel: '즉시당첨',
+            result: isWin ? '당첨🎉' : '미당첨',
+            date: dailyState.dateKey,
+            prizeName: `${p.brand} · ${p.name}`,
+            prizeImage: p.image || '',
+            prizeEmoji: p.emoji || '🎁'
+          });
+          saveGlobalState();
+          renderHeader();
+          renderPrizeGrid();
+
+          if (isWin) {
+            raffleCard.innerHTML = `
+              <div class="w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 border border-rose-200 mx-auto mb-3 shadow-xs flex items-center justify-center">
+                ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-4xl">${p.emoji}</span>` : `<span class="text-4xl">${p.emoji}</span>`}
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-extrabold">🎊 축하합니다! 즉시당첨!</span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-2">${p.name}</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                남은 수량: <strong class="text-rose-600">${rem}/${tot}</strong><br/>
+                당첨된 경품이 <strong class="text-indigo-600">[내역]</strong> 보관함에 저장되었습니다!
+              </p>
+              <div class="mt-5 flex gap-2">
+                <button type="button" onclick="closeRaffleModal(); openHistoryModal();" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">내역 보기</button>
+                <button type="button" onclick="closeRaffleModal()" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">확인</button>
+              </div>
+            `;
+          } else {
+            raffleCard.innerHTML = `
+              <div class="w-16 h-16 rounded-2xl bg-slate-100 text-4xl flex items-center justify-center mx-auto mb-3">😢</div>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">아쉬워요! 다음 기회에</span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-2">이번엔 당첨되지 않았어요</h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">남은 응모권(<strong class="text-indigo-600">${globalState.tickets}장</strong>)으로 다시 도전해보세요!</p>
+              <button type="button" onclick="closeRaffleModal()" class="mt-5 w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-extrabold">확인</button>
+            `;
+          }
+        }, 800);
+      } else {
+        const catLabel = p.category === 'weekly' ? '주간 경품' : '일일 경품';
+        globalState.history.unshift({
+          name: p.name,
+          categoryLabel: catLabel,
+          result: '응모완료',
+          date: dailyState.dateKey,
+          prizeName: `${p.brand} · ${p.name}`,
+          prizeImage: p.image || '',
+          prizeEmoji: p.emoji || '🎁'
+        });
+        saveGlobalState();
+        renderHeader();
+        const cnt = globalState.entryCounts[p.id];
+        raffleCard.innerHTML = `
+          <div class="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 mx-auto mb-3 flex items-center justify-center">
+            ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-4xl">${p.emoji}</span>` : `<span class="text-4xl">${p.emoji}</span>`}
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[11px] font-extrabold">${catLabel} 응모 완료</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-2">${p.name}</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">누적 <strong class="text-indigo-600">${cnt}회</strong> 응모되었습니다.<br/>남은 응모권: <strong>${globalState.tickets}장</strong></p>
+          <button type="button" onclick="closeRaffleModal()" class="mt-5 w-full py-3 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">확인</button>
+        `;
+        raffleModal.classList.remove('hidden');
+      }
+    }
+
+    function closeRaffleModal() {
+      document.getElementById('modal-raffle').classList.add('hidden');
+    }
+
+    function openHistoryModal() {
+      document.getElementById('history-total-count').textContent = `${globalState.history.length}회`;
+      document.getElementById('history-win-count').textContent = `${globalState.history.filter(h => h.result.includes('당첨')).length}개`;
+      document.getElementById('history-list').innerHTML = globalState.history.length ? globalState.history.map(h => {
+        let prizeName = h.prizeName || '';
+        let prizeImage = h.prizeImage || '';
+        let prizeEmoji = h.prizeEmoji || '';
+
+        // 기존 저장된 내역도 상품 이미지/내용을 자동 매칭하여 표시
+        if (!prizeImage && h.categoryLabel === '라운드전' && h.result.includes('당첨')) {
+          const matchedRound = ROUND_MATCHES.find(m => h.name && h.name.includes(m.label));
+          if (matchedRound) {
+            prizeName = matchedRound.prize;
+            prizeImage = matchedRound.image;
+            prizeEmoji = matchedRound.emoji;
+          }
+        } else if (!prizeImage && h.categoryLabel !== '라운드전') {
+          const matchedPrize = PRIZES_LIST.find(p => p.name === h.name);
+          if (matchedPrize) {
+            prizeName = `${matchedPrize.brand} · ${matchedPrize.name}`;
+            prizeImage = matchedPrize.image;
+            prizeEmoji = matchedPrize.emoji;
+          }
+        }
+
+        const hasPrize = Boolean(prizeImage || prizeName);
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${hasPrize ? `
+                <div class="w-12 h-12 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 flex items-center justify-center">
+                  ${prizeImage ? `<img src="${prizeImage}" alt="${prizeName}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-xl">${prizeEmoji || '🎁'}</span>` : `<span class="text-xl">${prizeEmoji || '🎁'}</span>`}
+                </div>
+              ` : ''}
+              <div class="min-w-0">
+                <span class="text-[9px] text-slate-400 block">${h.categoryLabel} · ${h.date}</span>
+                <p class="font-extrabold text-slate-800 text-xs truncate">${h.name}</p>
+                ${prizeName ? `<p class="text-[10px] font-bold text-indigo-600 truncate mt-0.5">🎁 ${h.categoryLabel === '라운드전' ? '당첨 상품: ' : ''}${prizeName}</p>` : ''}
+              </div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold ${h.result.includes('당첨') ? 'bg-rose-100 text-rose-600' : 'bg-indigo-50 text-indigo-600'}">${h.result}</span>
+          </div>
+        `;
+      }).join('') : '<p class="text-center text-xs text-slate-400 py-10">내역이 없습니다.</p>';
+      document.getElementById('modal-history').classList.remove('hidden');
+    }
+
+    const MODAL_IDS = ['modal-prototype', 'modal-duplicate', 'modal-raffle', 'modal-history', 'modal-reward-video', 'modal-round-detail', 'modal-round-play', 'modal-round-result'];
+    function syncBodyScrollLock() {
+      const open = MODAL_IDS.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+      document.documentElement.classList.toggle('modal-open', open);
+      document.body.classList.toggle('modal-open', open);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPortalTabs();
+      renderActiveDoc();
+      loadAllState();
+
+      const obs = new MutationObserver(syncBodyScrollLock);
+      MODAL_IDS.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+
+      const adSliderEl = document.getElementById('ad-slider');
+      setupMouseDragSlider(adSliderEl);
+      adSliderEl.addEventListener('scroll', () => {
+        const cards = adSliderEl.querySelectorAll('.ad-card');
+        if (!cards.length) return;
+        const idx = Math.round(adSliderEl.scrollLeft / (cards[0].offsetWidth + 12));
+        if (idx !== currentSlideIndex && idx >= 0 && idx < cards.length) {
+          currentSlideIndex = idx;
+          updateDotsUI();
+        }
+      });
+      document.getElementById('btn-ad-prev').addEventListener('click', () => scrollToSlide(currentSlideIndex - 1));
+      document.getElementById('btn-ad-next').addEventListener('click', () => scrollToSlide(currentSlideIndex + 1));
+
+      document.getElementById('btn-simulate-return').addEventListener('click', verifyPendingAd);
+      document.getElementById('btn-watch-ad').addEventListener('click', () => {
+        if (dailyState.watchAdCount >= WATCH_AD_MAX) return;
+        openVideoAd('광고 시청 중', '완료 시 응모권 +1장 지급!', () => {
+          dailyState.watchAdCount += 1; globalState.tickets += 1;
+          saveDailyState(); saveGlobalState(); renderHeader(); renderBonusZone(); bounceTicketBadge();
+          showToast('🎬 응모권 +1장 지급!');
+        });
+      });
+      document.querySelectorAll('.rps-btn').forEach(b => b.addEventListener('click', () => handleRpsChallenge(b.getAttribute('data-choice'))));
+      document.querySelectorAll('.rp-choice-btn').forEach(b => b.addEventListener('click', () => playRoundTurn(b.getAttribute('data-choice'))));
+      document.querySelectorAll('.rank-tab-btn').forEach(b => b.addEventListener('click', () => {
+        activeRankTab = b.getAttribute('data-rank-tab');
+        document.querySelectorAll('.rank-tab-btn').forEach(x => x.className = x === b ? 'rank-tab-btn px-2 py-0.5 rounded-md bg-white text-indigo-600 font-extrabold shadow-xs' : 'rank-tab-btn px-2 py-0.5 rounded-md text-slate-500 font-bold');
+        renderRoundRanking();
+      }));
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+        currentCategory = b.getAttribute('data-category');
+        document.querySelectorAll('.tab-btn').forEach(x => x.className = x === b ? 'tab-btn py-2 rounded-lg text-[11px] font-extrabold bg-white text-indigo-600 shadow-xs' : 'tab-btn py-2 rounded-lg text-[11px] font-bold text-slate-600');
+        renderPrizeGrid();
+      }));
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        globalState.dayOffset += 1; isRpsRematch = false; saveGlobalState(); loadAllState(); renderAllProto();
+        showToast(`🕛 자정 초기화 완료! (${dailyState.dateKey})`);
+      });
+      document.getElementById('btn-reset-stock').addEventListener('click', () => {
+        globalState.remainingStock = {}; saveGlobalState(); renderPrizeGrid();
+        showToast('📦 경품 재고 초기화 완료!');
+      });
+      document.getElementById('btn-dup-confirm').addEventListener('click', () => document.getElementById('modal-duplicate').classList.add('hidden'));
+      document.getElementById('btn-open-history').addEventListener('click', openHistoryModal);
+      document.getElementById('btn-close-history').addEventListener('click', () => document.getElementById('modal-history').classList.add('hidden'));
+      document.getElementById('btn-close-round-modal').addEventListener('click', () => document.getElementById('modal-round-detail').classList.add('hidden'));
+      document.getElementById('btn-round-reserve').addEventListener('click', toggleRoundReservation);
+      document.getElementById('btn-round-play-now').addEventListener('click', () => startRoundMatch(selectedRoundId));
+    });
+  </script>
+</body>
+</html>
