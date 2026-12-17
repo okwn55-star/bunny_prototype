@@ -100,66 +100,66 @@
         </button>
       </div>
 
-      <!-- 내부 스크롤 앱 컨테이너 -->
-      <div id="proto-scroll-body" class="flex-1 overflow-y-auto no-scrollbar flex flex-col bg-slate-50 relative">
-
-        <!-- 1. 상단 고정 헤더 -->
-        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0">B</div>
-              <div class="min-w-0">
-                <h2 class="text-[14px] font-extrabold text-slate-900 leading-tight truncate">버니로얄</h2>
-                <p class="text-[10px] text-slate-500 truncate">광고 보고 매일 경품 응모</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <div id="ticket-counter-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1">
-                <span>🎟️</span>
-                <span><span id="ticket-count-text">0</span>장</span>
-              </div>
-              <button id="btn-open-history" type="button" class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center gap-1">
-                <span>내역</span>
-                <span id="history-count-badge" class="px-1.5 rounded-full bg-indigo-500 text-[9px] font-extrabold">0</span>
-              </button>
+      <!-- 1. 상단 고정 헤더 (상하 스크롤 고정) -->
+      <header class="shrink-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0">B</div>
+            <div class="min-w-0">
+              <h2 class="text-[14px] font-extrabold text-slate-900 leading-tight truncate">버니로얄</h2>
+              <p class="text-[10px] text-slate-500 truncate">광고 보고 매일 경품 응모</p>
             </div>
           </div>
-          <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-            <span class="text-slate-500">📅 <strong id="today-date-text" class="text-slate-700">2026-12-17</strong> 기준</span>
-            <span id="daily-progress-pill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold">오늘 참여 0/5</span>
-          </div>
-        </header>
-
-        <!-- 외부 상품 페이지 복귀 대기 배너 -->
-        <div id="pending-status-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
-          <p class="text-[11px] font-extrabold text-amber-900">⏳ 상품 페이지 확인 중... 복귀 시 응모권 +1장 지급!</p>
-          <p id="pending-ad-title" class="text-[10px] text-amber-700 mt-0.5 truncate"></p>
-          <div class="mt-1.5 flex gap-2">
-            <a id="pending-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold">상품 페이지 열기 ↗</a>
-            <button id="btn-simulate-return" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-bold">방문 완료 (복귀 테스트)</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div id="ticket-counter-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1">
+              <span>🎟️</span>
+              <span><span id="ticket-count-text">0</span>장</span>
+            </div>
+            <button id="btn-open-history" type="button" class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center gap-1">
+              <span>내역</span>
+              <span id="history-count-badge" class="px-1.5 rounded-full bg-indigo-500 text-[9px] font-extrabold">0</span>
+            </button>
           </div>
         </div>
+        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
+          <span class="text-slate-500">📅 <strong id="today-date-text" class="text-slate-700">2026-12-17</strong> 기준</span>
+          <span id="daily-progress-pill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold">오늘 참여 0/5</span>
+        </div>
+      </header>
 
-        <!-- 2. 상단 좌우 스와이프 광고 배너 -->
-        <section class="pt-4 pb-3 bg-white border-b border-slate-100">
-          <div class="px-4 mb-2 flex items-center justify-between">
-            <h3 class="text-xs font-extrabold text-slate-800">스폰서 광고 보고 응모권 받기</h3>
-            <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">방문 후 복귀 시 +1장</span>
-          </div>
-          <div class="relative">
-            <div id="ad-slider" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-4 gap-3 cursor-grab active:cursor-grabbing select-none"></div>
-            <button id="btn-ad-prev" type="button" aria-label="이전 광고" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-white active:scale-90 transition z-10">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
-            </button>
-            <button id="btn-ad-next" type="button" aria-label="다음 광고" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-white active:scale-90 transition z-10">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-            </button>
-          </div>
-          <div class="px-4 mt-2.5 flex items-center justify-between">
-            <div id="ad-dots" class="flex items-center gap-1.5"></div>
-            <span class="text-[10px] text-slate-400">좌우 스와이프</span>
-          </div>
-        </section>
+      <!-- 외부 상품 페이지 복귀 대기 배너 (상단 고정) -->
+      <div id="pending-status-banner" class="hidden shrink-0 bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+        <p class="text-[11px] font-extrabold text-amber-900">⏳ 상품 페이지 확인 중... 복귀 시 응모권 +1장 지급!</p>
+        <p id="pending-ad-title" class="text-[10px] text-amber-700 mt-0.5 truncate"></p>
+        <div class="mt-1.5 flex gap-2">
+          <a id="pending-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold">상품 페이지 열기 ↗</a>
+          <button id="btn-simulate-return" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-bold">방문 완료 (복귀 테스트)</button>
+        </div>
+      </div>
+
+      <!-- 2. 상단 좌우 스와이프 광고 배너 (상하 스크롤 고정, 좌우 스크롤만 허용) -->
+      <section class="shrink-0 z-20 pt-3 pb-3 bg-white border-b border-slate-200 shadow-2xs">
+        <div class="px-4 mb-2 flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-slate-800">스폰서 광고 보고 응모권 받기</h3>
+          <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">방문 후 복귀 시 +1장</span>
+        </div>
+        <div class="relative">
+          <div id="ad-slider" class="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth no-scrollbar px-4 gap-3 cursor-grab active:cursor-grabbing select-none touch-pan-x"></div>
+          <button id="btn-ad-prev" type="button" aria-label="이전 광고" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-white active:scale-90 transition z-10">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <button id="btn-ad-next" type="button" aria-label="다음 광고" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 shadow-md border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-white active:scale-90 transition z-10">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+        <div class="px-4 mt-2 flex items-center justify-between">
+          <div id="ad-dots" class="flex items-center gap-1.5"></div>
+          <span class="text-[10px] text-slate-400">좌우 스와이프</span>
+        </div>
+      </section>
+
+      <!-- 내부 스크롤 앱 컨테이너 (하단 콘텐츠만 상하 스크롤) -->
+      <div id="proto-scroll-body" class="flex-1 overflow-y-auto no-scrollbar flex flex-col bg-slate-50 relative">
 
         <!-- 3. 일일 보너스 응모권 존 -->
         <section class="px-4 pt-4 pb-2 space-y-3">
@@ -168,120 +168,143 @@
             <span class="text-[10px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">매일 자정 초기화</span>
           </div>
 
-          <!-- 광고 시청 5회 -->
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-xl flex items-center justify-center shrink-0">📺</div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <strong class="text-xs font-extrabold text-slate-900 truncate">광고 보고 응모권 얻기</strong>
-                  <span id="watch-ad-badge" class="px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[9px] font-extrabold shrink-0">5/5</span>
-                </div>
-                <p class="text-[10px] text-slate-500 mt-0.5 truncate">3초 시청 완료 시 즉시 +1장</p>
-              </div>
+          <!-- 세션 1: 광고 보고 응모권 얻기 (Indigo 톤) -->
+          <div class="rounded-3xl p-3 bg-indigo-50/80 border border-indigo-200/90 space-y-2">
+            <div class="px-1 flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-indigo-900">📺 광고 보고 응모권 얻기</span>
+              <span class="text-[9px] font-bold text-indigo-600 bg-white/80 px-2 py-0.5 rounded-full border border-indigo-100">일 5회</span>
             </div>
-            <button id="btn-watch-ad" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">시청하기</button>
-          </div>
-
-          <!-- 가위바위보 응모권 챌린지 (무승부 시 재대결) -->
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <div>
-                <h4 class="text-xs font-extrabold text-slate-900">✊✌️✋ 가위바위보 응모권 챌린지</h4>
-                <p class="text-[10px] text-slate-500 mt-0.5">승리 시 +1장 (무승부 시 승패가 나올 때까지 재대결!)</p>
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                <span id="rps-free-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-extrabold">무료 1/1</span>
-                <span id="rps-ad-badge" class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] font-extrabold">광고 0/5</span>
-              </div>
-            </div>
-            <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 flex items-center justify-around mb-2.5">
-              <div class="text-center">
-                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">나</span>
-                <div id="rps-player-slot" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl">❔</div>
-              </div>
-              <div class="text-center">
-                <span id="rps-result-text" class="text-xs font-extrabold text-indigo-600 block">VS</span>
-                <span id="rps-result-sub" class="text-[9px] text-slate-400 block mt-0.5">선택하세요</span>
-              </div>
-              <div class="text-center">
-                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">AI</span>
-                <div id="rps-ai-slot" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl">🤖</div>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-choice="scissors" class="rps-btn py-2 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✌️</span><span>가위</span></button>
-              <button type="button" data-choice="rock" class="rps-btn py-2 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✊</span><span>바위</span></button>
-              <button type="button" data-choice="paper" class="rps-btn py-2 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✋</span><span>보</span></button>
-            </div>
-            <p id="rps-status-hint" class="text-[10px] font-bold text-center mt-2 text-emerald-700"></p>
-          </div>
-
-          <!-- 가위바위보 라운드전 (오전 8시 / 오후 1시 / 오후 7시) -->
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <div>
-                <h4 class="text-xs font-extrabold text-slate-900">🏆 가위바위보 라운드전</h4>
-                <p class="text-[10px] text-slate-500 mt-0.5">예약 후 버니봇과 5라운드 대결 (승 3 · 무 1 · 패 0)</p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[9px] font-extrabold shrink-0">매일 3회</span>
-            </div>
-            <div id="round-match-list" class="space-y-2"></div>
-
-            <!-- 라운드전 순위 보상표 (스크린샷 기준) -->
-            <div class="mt-3 pt-3 border-t border-slate-100">
-              <p class="text-[11px] font-extrabold text-slate-800 mb-1.5">📊 라운드전 순위 보상 기준</p>
-              <div class="rounded-xl overflow-hidden border border-slate-200 text-[10px]">
-                <table class="w-full text-center">
-                  <thead class="bg-slate-900 text-white">
-                    <tr>
-                      <th class="py-1.5">순위</th>
-                      <th class="py-1.5">일간</th>
-                      <th class="py-1.5">주간</th>
-                      <th class="py-1.5">월간 기프티콘</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 bg-white">
-                    <tr class="bg-emerald-50/60 font-bold"><td class="py-1.5">1등</td><td>5장</td><td>10장</td><td>50,000원</td></tr>
-                    <tr><td class="py-1.5 font-bold">2등</td><td>3장</td><td>5장</td><td>30,000원</td></tr>
-                    <tr class="bg-emerald-50/60"><td class="py-1.5 font-bold">3등</td><td>1장</td><td>3장</td><td>10,000원</td></tr>
-                    <tr class="font-extrabold bg-slate-50"><td class="py-1.5">합계</td><td>9장</td><td>18장</td><td>90,000원</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <p class="text-[9px] text-slate-400 mt-1">기본 참가 보상: 1장 제안 / 중도 이탈 미지급 / 일일 한도 별도 결정</p>
-            </div>
-
-            <!-- 실시간 일간/주간/월간 랭킹 보드 -->
-            <div class="mt-3 pt-3 border-t border-slate-100">
-              <div class="flex items-center justify-between mb-2">
-                <p class="text-[11px] font-extrabold text-slate-800">🥇 실시간 라운드전 랭킹</p>
-                <div class="flex gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px]">
-                  <button type="button" data-rank-tab="daily" class="rank-tab-btn px-2 py-0.5 rounded-md bg-white text-indigo-600 font-extrabold shadow-xs">일간</button>
-                  <button type="button" data-rank-tab="weekly" class="rank-tab-btn px-2 py-0.5 rounded-md text-slate-500 font-bold">주간</button>
-                  <button type="button" data-rank-tab="monthly" class="rank-tab-btn px-2 py-0.5 rounded-md text-slate-500 font-bold">월간</button>
+            <div class="bg-white rounded-2xl p-3.5 border border-indigo-100 shadow-xs flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-xl flex items-center justify-center shrink-0">📺</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <strong class="text-xs font-extrabold text-slate-900 truncate">광고 보고 응모권 얻기</strong>
+                    <span id="watch-ad-badge" class="px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[9px] font-extrabold shrink-0">5/5</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500 mt-0.5 truncate">3초 시청 완료 시 즉시 +1장</p>
                 </div>
               </div>
-              <div id="ranking-board-list" class="space-y-1.5"></div>
+              <button id="btn-watch-ad" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">시청하기</button>
+            </div>
+          </div>
+
+          <!-- 세션 2: 가위바위보 응모권 챌린지 (Emerald 톤) -->
+          <div class="rounded-3xl p-3 bg-emerald-50/80 border border-emerald-200/90 space-y-2">
+            <div class="px-1 flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-emerald-900">✊✌️✋ 가위바위보 응모권 챌린지</span>
+              <span class="text-[9px] font-bold text-emerald-700 bg-white/80 px-2 py-0.5 rounded-full border border-emerald-100">무료 1회 + 광고 5회</span>
+            </div>
+            <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-xs">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div>
+                  <h4 class="text-xs font-extrabold text-slate-900">AI와 1:1 단판 승부</h4>
+                  <p class="text-[10px] text-slate-500 mt-0.5">승리 시 +1장 (무승부 시 승패가 나올 때까지 재대결!)</p>
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span id="rps-free-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-extrabold">무료 1/1</span>
+                  <span id="rps-ad-badge" class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] font-extrabold">광고 0/5</span>
+                </div>
+              </div>
+              <div class="rounded-xl bg-emerald-50/50 border border-emerald-100 p-2.5 flex items-center justify-around mb-2.5">
+                <div class="text-center">
+                  <span class="text-[9px] font-bold text-slate-400 block mb-0.5">나</span>
+                  <div id="rps-player-slot" class="w-12 h-12 rounded-xl bg-white border border-emerald-200/70 flex items-center justify-center text-2xl">❔</div>
+                </div>
+                <div class="text-center">
+                  <span id="rps-result-text" class="text-xs font-extrabold text-emerald-600 block">VS</span>
+                  <span id="rps-result-sub" class="text-[9px] text-slate-400 block mt-0.5">선택하세요</span>
+                </div>
+                <div class="text-center">
+                  <span class="text-[9px] font-bold text-slate-400 block mb-0.5">AI</span>
+                  <div id="rps-ai-slot" class="w-12 h-12 rounded-xl bg-white border border-emerald-200/70 flex items-center justify-center text-2xl">🤖</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-choice="scissors" class="rps-btn py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✌️</span><span>가위</span></button>
+                <button type="button" data-choice="rock" class="rps-btn py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✊</span><span>바위</span></button>
+                <button type="button" data-choice="paper" class="rps-btn py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-extrabold flex flex-col items-center"><span>✋</span><span>보</span></button>
+              </div>
+              <p id="rps-status-hint" class="text-[10px] font-bold text-center mt-2 text-emerald-700"></p>
+            </div>
+          </div>
+
+          <!-- 세션 3: 가위바위보 라운드전 + 순위보상 기준 + 실시간 랭킹 (Amber 톤 통합) -->
+          <div class="rounded-3xl p-3 bg-amber-50/85 border border-amber-200/90 space-y-2.5">
+            <div class="px-1 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-amber-950">🏆 라운드전 · 순위보상 · 실시간 랭킹</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900 text-[9px] font-extrabold shrink-0">매일 3회</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border border-amber-200/70 shadow-xs">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div>
+                  <h4 class="text-xs font-extrabold text-slate-900">🏆 가위바위보 라운드전</h4>
+                  <p class="text-[10px] text-slate-500 mt-0.5">예약 후 버니봇과 5라운드 대결 (승 3 · 무 1 · 패 0)</p>
+                </div>
+              </div>
+              <div id="round-match-list" class="space-y-2"></div>
+
+              <!-- 라운드전 순위 보상표 (스크린샷 기준) -->
+              <div class="mt-3 pt-3 border-t border-amber-100">
+                <p class="text-[11px] font-extrabold text-amber-900 mb-1.5">📊 라운드전 순위 보상 기준</p>
+                <div class="rounded-xl overflow-hidden border border-amber-200/80 text-[10px]">
+                  <table class="w-full text-center">
+                    <thead class="bg-amber-900 text-white">
+                      <tr>
+                        <th class="py-1.5">순위</th>
+                        <th class="py-1.5">일간</th>
+                        <th class="py-1.5">주간</th>
+                        <th class="py-1.5">월간 기프티콘</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-amber-100 bg-white">
+                      <tr class="bg-amber-50/70 font-bold"><td class="py-1.5">1등</td><td>5장</td><td>10장</td><td>50,000원</td></tr>
+                      <tr><td class="py-1.5 font-bold">2등</td><td>3장</td><td>5장</td><td>30,000원</td></tr>
+                      <tr class="bg-amber-50/70"><td class="py-1.5 font-bold">3등</td><td>1장</td><td>3장</td><td>10,000원</td></tr>
+                      <tr class="font-extrabold bg-amber-100/60"><td class="py-1.5">합계</td><td>9장</td><td>18장</td><td>90,000원</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="text-[9px] text-slate-500 mt-1">기본 참가 보상: 1장 제안 / 중도 이탈 미지급 / 일일 한도 별도 결정</p>
+              </div>
+
+              <!-- 실시간 일간/주간/월간 랭킹 보드 -->
+              <div class="mt-3 pt-3 border-t border-amber-100">
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-[11px] font-extrabold text-amber-900">🥇 실시간 라운드전 랭킹</p>
+                  <div class="flex gap-1 bg-amber-100/80 p-0.5 rounded-lg text-[10px]">
+                    <button type="button" data-rank-tab="daily" class="rank-tab-btn px-2 py-0.5 rounded-md bg-white text-amber-700 font-extrabold shadow-xs">일간</button>
+                    <button type="button" data-rank-tab="weekly" class="rank-tab-btn px-2 py-0.5 rounded-md text-slate-600 font-bold">주간</button>
+                    <button type="button" data-rank-tab="monthly" class="rank-tab-btn px-2 py-0.5 rounded-md text-slate-600 font-bold">월간</button>
+                  </div>
+                </div>
+                <div id="ranking-board-list" class="space-y-1.5"></div>
+                <p id="ranking-board-notice" class="mt-2 px-2.5 py-2 rounded-xl bg-amber-50/90 border border-amber-200/70 text-[10px] font-bold text-amber-900 leading-relaxed">
+                  라운드전 일간 랭킹은 매일 0시에 초기화 되고 순위에 맞게 응모권을 지급합니다.
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- 4. 하단 경품 라인업 (40종) -->
-        <main class="px-4 pt-4 pb-8">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">응모권 경품 라인업</h3>
-              <p id="tab-subtitle" class="text-[10px] text-slate-500"></p>
+        <!-- 4. 하단 경품 라인업 (세션 4: Rose 톤 통합) -->
+        <main class="px-4 pt-2 pb-8">
+          <div class="rounded-3xl p-3 bg-rose-50/80 border border-rose-200/90 space-y-2.5">
+            <div class="px-1 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-rose-950">🎁 응모권 경품 라인업</h3>
+                <p id="tab-subtitle" class="text-[10px] text-rose-700/80"></p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white text-rose-600 border border-rose-200 text-[10px] font-extrabold">총 40종</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-extrabold">총 40종</span>
+            <div class="grid grid-cols-3 gap-1.5 bg-rose-100/80 p-1 rounded-xl">
+              <button type="button" data-category="weekly" class="tab-btn py-2 rounded-lg text-[11px] font-extrabold bg-white text-rose-600 shadow-xs">주간 5</button>
+              <button type="button" data-category="daily" class="tab-btn py-2 rounded-lg text-[11px] font-bold text-slate-600">일일 15</button>
+              <button type="button" data-category="instant" class="tab-btn py-2 rounded-lg text-[11px] font-bold text-slate-600">즉시당첨 20</button>
+            </div>
+            <div id="prize-grid" class="grid grid-cols-2 gap-2.5"></div>
           </div>
-          <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-xl mb-3">
-            <button type="button" data-category="weekly" class="tab-btn py-2 rounded-lg text-[11px] font-extrabold bg-white text-indigo-600 shadow-xs">주간 5</button>
-            <button type="button" data-category="daily" class="tab-btn py-2 rounded-lg text-[11px] font-bold text-slate-600">일일 15</button>
-            <button type="button" data-category="instant" class="tab-btn py-2 rounded-lg text-[11px] font-bold text-slate-600">즉시당첨 20</button>
-          </div>
-          <div id="prize-grid" class="grid grid-cols-2 gap-2.5"></div>
         </main>
 
         <!-- 5. 자정 초기화 & 재고 초기화 푸터 -->
@@ -480,6 +503,173 @@
                 <p class="text-rose-600 font-bold mt-1">위험: 콘텐츠 추가에도 이탈 지속 가능성</p>
               </div>
             </div>
+
+            <!-- 일별 활성 유저(DAU) 및 신규 유저 추이 리포트 (Android / iOS) -->
+            <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-emerald-500 text-base">📊</span>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">일별 활성 유저(DAU) 및 신규 유저 추이 리포트 (Android / iOS)</h4>
+                </div>
+                <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
+                  <span class="px-2 py-0.5 rounded-md border border-slate-200 text-slate-500">7일</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white">30일</span>
+                  <span class="px-2 py-0.5 rounded-md border border-slate-200 text-slate-500">기간 설정</span>
+                </div>
+              </div>
+
+              <!-- KPI 요약 카드 8종 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="text-[10px] text-slate-500 block">조회 기간 총 DAU</span>
+                  <strong class="text-sm sm:text-base font-black text-slate-900">6,643명</strong>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="text-[10px] text-slate-500 block">안드로이드 DAU</span>
+                  <strong class="text-sm sm:text-base font-black text-emerald-600">6,591명</strong>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="text-[10px] text-slate-500 block">애플(iOS) DAU</span>
+                  <strong class="text-sm sm:text-base font-black text-slate-900">52명</strong>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="text-[10px] text-slate-500 block">일평균 활성 유저</span>
+                  <strong class="text-sm sm:text-base font-black text-slate-900">221명</strong>
+                </div>
+                <div class="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/70">
+                  <span class="text-[10px] text-slate-500 block">조회 기간 신규 유저</span>
+                  <strong class="text-sm sm:text-base font-black text-purple-600">4,259명</strong>
+                </div>
+                <div class="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/70">
+                  <span class="text-[10px] text-slate-500 block">안드로이드 신규</span>
+                  <strong class="text-sm sm:text-base font-black text-emerald-600">4,246명</strong>
+                </div>
+                <div class="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/70">
+                  <span class="text-[10px] text-slate-500 block">애플(iOS) 신규</span>
+                  <strong class="text-sm sm:text-base font-black text-slate-900">10명</strong>
+                </div>
+                <div class="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/70">
+                  <span class="text-[10px] text-slate-500 block">일평균 신규 (DAU 대비)</span>
+                  <strong class="text-sm sm:text-base font-black text-purple-600">142명 <span class="text-[10px] font-bold">(64.1%)</span></strong>
+                </div>
+              </div>
+
+              <!-- 범례 -->
+              <div class="flex flex-wrap items-center justify-center gap-3 text-[10px] text-slate-600 pt-1">
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-xs bg-blue-600"></i>전체 DAU</span>
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-xs bg-purple-600"></i>전체 신규 유저</span>
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-xs bg-emerald-500"></i>DAU 안드로이드</span>
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-xs bg-slate-400"></i>DAU 애플</span>
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-xs bg-purple-400"></i>신규 안드로이드</span>
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-xs bg-pink-400"></i>신규 애플</span>
+              </div>
+
+              <!-- 30일 추이 SVG 차트 (11/18 ~ 12/17) -->
+              <div class="w-full overflow-x-auto no-scrollbar">
+                <svg viewBox="0 0 920 260" class="w-full min-w-[680px] h-auto" role="img" aria-label="일별 활성 유저(DAU) 및 신규 유저 추이 그래프">
+                  <!-- Horizontal grid lines -->
+                  <g stroke="#e2e8f0" stroke-width="1">
+                    <line x1="44" y1="20" x2="900" y2="20" />
+                    <line x1="44" y1="50" x2="900" y2="50" />
+                    <line x1="44" y1="80" x2="900" y2="80" />
+                    <line x1="44" y1="110" x2="900" y2="110" />
+                    <line x1="44" y1="140" x2="900" y2="140" />
+                    <line x1="44" y1="170" x2="900" y2="170" />
+                    <line x1="44" y1="200" x2="900" y2="200" />
+                    <line x1="44" y1="230" x2="900" y2="230" />
+                  </g>
+                  <!-- Y axis labels -->
+                  <g fill="#64748b" font-size="10" text-anchor="end">
+                    <text x="38" y="23">700명</text>
+                    <text x="38" y="53">600명</text>
+                    <text x="38" y="83">500명</text>
+                    <text x="38" y="113">400명</text>
+                    <text x="38" y="143">300명</text>
+                    <text x="38" y="173">200명</text>
+                    <text x="38" y="203">100명</text>
+                    <text x="38" y="233">0명</text>
+                  </g>
+                  <!-- Bars: DAU Android (#34d399) & New Android (#c084fc) -->
+                  <g>
+                    <!-- 11/18 -->
+                    <rect x="49" y="226" width="9" height="4" fill="#34d399"/><rect x="59" y="230" width="9" height="0" fill="#c084fc"/>
+                    <!-- 11/19 -->
+                    <rect x="78" y="227" width="9" height="3" fill="#34d399"/><rect x="88" y="230" width="9" height="0" fill="#c084fc"/>
+                    <!-- 11/20 -->
+                    <rect x="106" y="69" width="9" height="161" fill="#34d399"/><rect x="116" y="75" width="9" height="155" fill="#c084fc"/>
+                    <!-- 11/21 -->
+                    <rect x="135" y="225" width="9" height="5" fill="#34d399"/><rect x="145" y="229" width="9" height="1" fill="#c084fc"/>
+                    <!-- 11/22 -->
+                    <rect x="163" y="224" width="9" height="6" fill="#34d399"/><rect x="173" y="229" width="9" height="1" fill="#c084fc"/>
+                    <!-- 11/23 -->
+                    <rect x="192" y="197" width="9" height="33" fill="#34d399"/><rect x="202" y="201" width="9" height="29" fill="#c084fc"/>
+                    <!-- 11/24 -->
+                    <rect x="220" y="95" width="9" height="135" fill="#34d399"/><rect x="230" y="104" width="9" height="126" fill="#c084fc"/>
+                    <!-- 11/25 -->
+                    <rect x="249" y="33" width="9" height="197" fill="#34d399"/><rect x="259" y="62" width="9" height="168" fill="#c084fc"/>
+                    <!-- 11/26 -->
+                    <rect x="277" y="56" width="9" height="174" fill="#34d399"/><rect x="287" y="106" width="9" height="124" fill="#c084fc"/>
+                    <!-- 11/27 -->
+                    <rect x="306" y="181" width="9" height="49" fill="#34d399"/><rect x="316" y="220" width="9" height="10" fill="#c084fc"/>
+                    <!-- 11/28 -->
+                    <rect x="334" y="124" width="9" height="106" fill="#34d399"/><rect x="344" y="158" width="9" height="72" fill="#c084fc"/>
+                    <!-- 11/29 -->
+                    <rect x="363" y="138" width="9" height="92" fill="#34d399"/><rect x="373" y="171" width="9" height="59" fill="#c084fc"/>
+                    <!-- 11/30 -->
+                    <rect x="391" y="154" width="9" height="76" fill="#34d399"/><rect x="401" y="187" width="9" height="43" fill="#c084fc"/>
+                    <!-- 12/01 -->
+                    <rect x="420" y="154" width="9" height="76" fill="#34d399"/><rect x="430" y="194" width="9" height="36" fill="#c084fc"/>
+                    <!-- 12/02 -->
+                    <rect x="448" y="167" width="9" height="63" fill="#34d399"/><rect x="458" y="195" width="9" height="35" fill="#c084fc"/>
+                    <!-- 12/03 -->
+                    <rect x="477" y="180" width="9" height="50" fill="#34d399"/><rect x="487" y="208" width="9" height="22" fill="#c084fc"/>
+                    <!-- 12/04 -->
+                    <rect x="505" y="184" width="9" height="46" fill="#34d399"/><rect x="515" y="207" width="9" height="23" fill="#c084fc"/>
+                    <!-- 12/05 -->
+                    <rect x="534" y="172" width="9" height="58" fill="#34d399"/><rect x="544" y="201" width="9" height="29" fill="#c084fc"/>
+                    <!-- 12/06 -->
+                    <rect x="562" y="146" width="9" height="84" fill="#34d399"/><rect x="572" y="179" width="9" height="51" fill="#c084fc"/>
+                    <!-- 12/07 -->
+                    <rect x="591" y="158" width="9" height="72" fill="#34d399"/><rect x="601" y="191" width="9" height="39" fill="#c084fc"/>
+                    <!-- 12/08 -->
+                    <rect x="619" y="161" width="9" height="69" fill="#34d399"/><rect x="629" y="193" width="9" height="37" fill="#c084fc"/>
+                    <!-- 12/09 -->
+                    <rect x="648" y="173" width="9" height="57" fill="#34d399"/><rect x="658" y="203" width="9" height="27" fill="#c084fc"/>
+                    <!-- 12/10 -->
+                    <rect x="676" y="179" width="9" height="51" fill="#34d399"/><rect x="686" y="207" width="9" height="23" fill="#c084fc"/>
+                    <!-- 12/11 -->
+                    <rect x="705" y="188" width="9" height="42" fill="#34d399"/><rect x="715" y="214" width="9" height="16" fill="#c084fc"/>
+                    <!-- 12/12 -->
+                    <rect x="733" y="175" width="9" height="55" fill="#34d399"/><rect x="743" y="201" width="9" height="29" fill="#c084fc"/>
+                    <!-- 12/13 -->
+                    <rect x="762" y="164" width="9" height="66" fill="#34d399"/><rect x="772" y="188" width="9" height="42" fill="#c084fc"/>
+                    <!-- 12/14 -->
+                    <rect x="790" y="182" width="9" height="48" fill="#34d399"/><rect x="800" y="207" width="9" height="23" fill="#c084fc"/>
+                    <!-- 12/15 -->
+                    <rect x="819" y="188" width="9" height="42" fill="#34d399"/><rect x="829" y="214" width="9" height="16" fill="#c084fc"/>
+                    <!-- 12/16 -->
+                    <rect x="847" y="186" width="9" height="44" fill="#34d399"/><rect x="857" y="212" width="9" height="18" fill="#c084fc"/>
+                    <!-- 12/17 -->
+                    <rect x="876" y="218" width="9" height="12" fill="#34d399"/><rect x="886" y="229" width="9" height="1" fill="#c084fc"/>
+                  </g>
+                  <!-- Line: Total DAU (#2563eb) -->
+                  <polyline fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"
+                    points="58,225 87,226 115,69 144,224 172,223 201,196 229,95 258,33 286,55 315,180 343,123 372,137 400,153 429,153 457,166 486,179 514,183 543,171 571,145 600,157 628,160 657,172 685,178 714,187 742,174 771,163 799,181 828,187 856,185 885,217" />
+                  <!-- Line: Total New Users (#9333ea dashed) -->
+                  <polyline fill="none" stroke="#9333ea" stroke-width="2" stroke-dasharray="4,3" stroke-linejoin="round"
+                    points="58,230 87,230 115,74 144,229 172,229 201,200 229,104 258,61 286,105 315,219 343,157 372,170 400,186 429,193 457,194 486,207 514,206 543,200 571,178 600,190 628,192 657,202 685,206 714,213 742,200 771,187 799,206 828,213 856,211 885,229" />
+                  <!-- X axis dates -->
+                  <g fill="#64748b" font-size="8.5" text-anchor="middle">
+                    <text x="58" y="246">11/18</text><text x="87" y="246">11/19</text><text x="115" y="246">11/20</text><text x="144" y="246">11/21</text><text x="172" y="246">11/22</text>
+                    <text x="201" y="246">11/23</text><text x="229" y="246">11/24</text><text x="258" y="246">11/25</text><text x="286" y="246">11/26</text><text x="315" y="246">11/27</text>
+                    <text x="343" y="246">11/28</text><text x="372" y="246">11/29</text><text x="400" y="246">11/30</text><text x="429" y="246">12/01</text><text x="457" y="246">12/02</text>
+                    <text x="486" y="246">12/03</text><text x="514" y="246">12/04</text><text x="543" y="246">12/05</text><text x="571" y="246">12/06</text><text x="600" y="246">12/07</text>
+                    <text x="628" y="246">12/08</text><text x="657" y="246">12/09</text><text x="685" y="246">12/10</text><text x="714" y="246">12/11</text><text x="742" y="246">12/12</text>
+                    <text x="771" y="246">12/13</text><text x="799" y="246">12/14</text><text x="828" y="246">12/15</text><text x="856" y="246">12/16</text><text x="885" y="246">12/17</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
             <p class="text-[10px] text-slate-400">내부 회의 정리 기반 | 정량 지표 미검증</p>
           </div>
 
@@ -491,32 +681,32 @@
             </div>
             <div>
               <h3 class="text-base font-extrabold text-slate-900">02. 사용자 가치와 보상 구조의 문제</h3>
-              <p class="text-xs text-slate-500 mt-0.5">사용자가 남아 있을 이유와 보상을 지속할 재원이 불명확하다.</p>
+              <p class="text-xs text-slate-500 mt-0.5">보상 체감·재원 지속성·재화 구조의 복잡성으로 인한 이탈 위험</p>
             </div>
             <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                 <span class="text-[10px] font-black text-indigo-600">03</span>
-                <h4 class="font-extrabold text-slate-900 mt-0.5">핵심 타깃 불명확</h4>
-                <p class="text-slate-600 mt-1">게이머·앱테크 이용자·생활형 이용자 중 누구를 위한 서비스인지 불분명하다.</p>
-                <p class="text-rose-600 font-bold mt-1">위험: 유입 사용자와 콘텐츠의 불일치</p>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">리워드 체감 가치 부족</h4>
+                <p class="text-slate-600 mt-1">참여 대비 보상 규모나 첫 교환까지 걸리는 시간이 길어 보상을 체감하기 어렵다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 초기 사용자 이탈 및 낮은 재방문율</p>
               </div>
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                 <span class="text-[10px] font-black text-indigo-600">04</span>
-                <h4 class="font-extrabold text-slate-900 mt-0.5">포인트 사용 목적 모호</h4>
-                <p class="text-slate-600 mt-1">교환과 응모에 함께 쓰이며 적립·소비 동기가 충분히 전달되지 않는다.</p>
-                <p class="text-rose-600 font-bold mt-1">위험: 적립 활동과 재방문 동기 약화</p>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">광고 시청 대비 보상 불균형</h4>
+                <p class="text-slate-600 mt-1">사용자의 시간과 광고 시청 피로도에 비해 돌아오는 혜택이 충분하지 않다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 광고 참여율 하락 및 서비스 신뢰 저하</p>
               </div>
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                 <span class="text-[10px] font-black text-indigo-600">05</span>
-                <h4 class="font-extrabold text-slate-900 mt-0.5">응모 보상 체감 부족</h4>
-                <p class="text-slate-600 mt-1">응모자가 많으면 당첨 가능성이 낮게 느껴지고 보상 경험이 어려워질 수 있다.</p>
-                <p class="text-rose-600 font-bold mt-1">위험: 보상에 대한 기대 및 신뢰 저하</p>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">보상 재원의 불확실성</h4>
+                <p class="text-slate-600 mt-1">광고 수익만으로 지속적인 경품·기프티콘 보상 비용을 감당할 수 있는지 검증되지 않았다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 이용자 증가 시 보상 비용 급증</p>
               </div>
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                 <span class="text-[10px] font-black text-indigo-600">06</span>
-                <h4 class="font-extrabold text-slate-900 mt-0.5">보상 재원 불확실</h4>
-                <p class="text-slate-600 mt-1">보상 비용을 누가 부담하고 제휴사가 어떤 효과를 얻는지 명확하지 않다.</p>
-                <p class="text-rose-600 font-bold mt-1">위험: 이용자 증가 시 비용 부담 확대</p>
+                <h4 class="font-extrabold text-slate-900 mt-0.5">복잡하고 일관성 없는 재화 구조</h4>
+                <p class="text-slate-600 mt-1">레빗·응모권·교환·금 등 재화가 혼재되어 있고, 게임 참가와 보상 교환이 같은 재화를 두고 경쟁한다.</p>
+                <p class="text-rose-600 font-bold mt-1">위험: 사용자 혼란 및 게임 참여 회피</p>
               </div>
             </div>
             <p class="text-[10px] text-slate-400">내부 회의 정리 기반 | 정량 지표 미검증</p>
@@ -1368,59 +1558,65 @@
       }).join('');
     }
 
-    function renderRoundRanking() {
-      const el = document.getElementById('ranking-board-list');
-      const myPts = globalState.myPoints[activeRankTab] || 0;
-      const rows = [...BOT_RANKINGS[activeRankTab].map(b => ({ ...b, isMe: false })), { name: '나 (My Account)', points: myPts, isMe: true }].sort((a, b) => b.points - a.points);
-      const rewardMap = { daily: ['응모권 5장', '응모권 3장', '응모권 1장'], weekly: ['응모권 10장', '응모권 5장', '응모권 3장'], monthly: ['50,000원권', '30,000원권', '10,000원권'] }[activeRankTab];
-      el.innerHTML = rows.map((r, i) => `
-        <div class="px-3 py-2 rounded-xl flex items-center justify-between text-[11px] ${r.isMe ? 'bg-indigo-50 border border-indigo-200 font-extrabold text-indigo-900' : 'bg-slate-50 border border-slate-100 text-slate-700'}">
-          <span><strong>${i + 1}위</strong> ${r.name}</span>
-          <span><strong>${r.points}점</strong> · <span class="text-[10px] text-emerald-700">${i < 3 ? rewardMap[i] : '참가 1장'}</span></span>
-        </div>
-      `).join('');
-    }
-
-    function openRoundDetailModal(id) {
-      const m = ROUND_MATCHES.find(x => x.id === id);
+    function openRoundDetailModal(roundId) {
+      const m = ROUND_MATCHES.find(item => item.id === roundId);
       if (!m) return;
-      selectedRoundId = id;
-      const isR = dailyState.reservedRoundIds.includes(id);
+      selectedRoundId = m.id;
+      const isR = dailyState.reservedRoundIds.includes(m.id);
       const cnt = m.baseReservedCount + (isR ? 1 : 0);
+
       document.getElementById('round-modal-title').textContent = m.label;
       document.getElementById('round-modal-time').textContent = m.timeText;
       document.getElementById('round-modal-prize').textContent = m.prize;
-      const prizeImg = document.getElementById('round-modal-prize-img');
-      const prizeEmoji = document.getElementById('round-modal-prize-emoji');
-      prizeEmoji.textContent = m.emoji;
-      prizeEmoji.classList.add('hidden');
-      prizeImg.classList.remove('hidden');
-      prizeImg.src = m.image;
       document.getElementById('round-modal-prize-tag').textContent = `1등 상품 · ${m.prize}`;
       document.getElementById('round-modal-reserved-badge').textContent = `🔥 현재 ${cnt}명 예약 중`;
-      document.getElementById('btn-round-reserve').textContent = isR ? '예약 취소' : '예약하기';
-      document.getElementById('btn-round-play-now').classList.toggle('hidden', !isR);
+
+      const imgEl = document.getElementById('round-modal-prize-img');
+      const emojiEl = document.getElementById('round-modal-prize-emoji');
+      emojiEl.textContent = m.emoji;
+      emojiEl.classList.add('hidden');
+      imgEl.classList.remove('hidden');
+      imgEl.src = m.image;
+
+      const reserveBtn = document.getElementById('btn-round-reserve');
+      const playNowBtn = document.getElementById('btn-round-play-now');
+      if (isR) {
+        reserveBtn.textContent = '예약 취소';
+        reserveBtn.className = 'flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-extrabold';
+        playNowBtn.classList.remove('hidden');
+      } else {
+        reserveBtn.textContent = '예약하기';
+        reserveBtn.className = 'flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold';
+        playNowBtn.classList.add('hidden');
+      }
+
       document.getElementById('modal-round-detail').classList.remove('hidden');
     }
 
     function toggleRoundReservation() {
       if (!selectedRoundId) return;
-      const i = dailyState.reservedRoundIds.indexOf(selectedRoundId);
-      if (i === -1) { dailyState.reservedRoundIds.push(selectedRoundId); showToast('✅ 예약 완료! [지금 참여하기]가 열렸습니다.'); }
-      else { dailyState.reservedRoundIds.splice(i, 1); showToast('예약이 취소되었습니다.'); }
+      const m = ROUND_MATCHES.find(item => item.id === selectedRoundId);
+      const idx = dailyState.reservedRoundIds.indexOf(selectedRoundId);
+      if (idx === -1) {
+        dailyState.reservedRoundIds.push(selectedRoundId);
+        showToast(`✅ ${m ? m.label : '라운드전'} 예약 완료!`);
+      } else {
+        dailyState.reservedRoundIds.splice(idx, 1);
+        showToast(`ℹ️ ${m ? m.label : '라운드전'} 예약이 취소되었습니다.`);
+      }
       saveDailyState();
       renderRoundMatches();
       openRoundDetailModal(selectedRoundId);
     }
 
-    function startRoundMatch(matchId) {
-      const m = ROUND_MATCHES.find(x => x.id === matchId);
+    function startRoundMatch(roundId) {
+      const m = ROUND_MATCHES.find(item => item.id === roundId);
       if (!m) return;
-      rpSession = { active: true, round: 1, maxRounds: 5, score: 0, matchLabel: m.label, matchId: m.id };
       document.getElementById('modal-round-detail').classList.add('hidden');
+      rpSession = { active: true, round: 1, maxRounds: 5, score: 0, matchLabel: m.label, matchId: m.id };
+      document.getElementById('rp-round-badge').textContent = `1 / 5 라운드`;
       document.getElementById('rp-match-title').textContent = m.label;
-      document.getElementById('rp-round-badge').textContent = '1 / 5 라운드';
-      document.getElementById('rp-score-badge').textContent = '누적 0점';
+      document.getElementById('rp-score-badge').textContent = `누적 0점`;
       document.getElementById('rp-player-emoji').textContent = '❔';
       document.getElementById('rp-bot-emoji').textContent = '🤖';
       document.getElementById('rp-result-label').textContent = 'VS';
@@ -1428,52 +1624,99 @@
       document.getElementById('modal-round-play').classList.remove('hidden');
     }
 
-    function playRoundTurn(choice) {
+    function playRoundTurn(playerChoice) {
       if (!rpSession.active) return;
-      const emojiMap = { scissors: '✌️', rock: '✊', paper: '✋' };
-      const bot = ['scissors', 'rock', 'paper'][Math.floor(Math.random() * 3)];
-      document.getElementById('rp-player-emoji').textContent = emojiMap[choice];
-      document.getElementById('rp-bot-emoji').textContent = emojiMap[bot];
-      let pts = 0, label = '패배 (0점)';
-      if (choice === bot) { pts = 1; label = '무승부 (+1점)'; }
-      else if ((choice === 'scissors' && bot === 'paper') || (choice === 'rock' && bot === 'scissors') || (choice === 'paper' && bot === 'rock')) { pts = 3; label = '승리 (+3점)'; }
+      const map = { scissors: '✌️', rock: '✊', paper: '✋' };
+      const arr = ['scissors', 'rock', 'paper'];
+      const botChoice = arr[Math.floor(Math.random() * 3)];
+
+      document.getElementById('rp-player-emoji').textContent = map[playerChoice];
+      document.getElementById('rp-bot-emoji').textContent = map[botChoice];
+
+      let pts = 0;
+      let resText = '패배';
+      if (playerChoice === botChoice) {
+        pts = 1;
+        resText = '무승부!';
+      } else if (
+        (playerChoice === 'scissors' && botChoice === 'paper') ||
+        (playerChoice === 'rock' && botChoice === 'scissors') ||
+        (playerChoice === 'paper' && botChoice === 'rock')
+      ) {
+        pts = 3;
+        resText = '승리!';
+      }
+
       rpSession.score += pts;
-      document.getElementById('rp-result-label').textContent = label;
+      document.getElementById('rp-result-label').textContent = `${resText} (+${pts}점)`;
       document.getElementById('rp-score-badge').textContent = `누적 ${rpSession.score}점`;
 
       if (rpSession.round >= rpSession.maxRounds) {
         rpSession.active = false;
-        const finalScore = rpSession.score;
-        const matchObj = ROUND_MATCHES.find(x => x.id === rpSession.matchId) || ROUND_MATCHES[0];
-        let rankText = '순위 외', bonusTickets = 0;
-        if (finalScore >= 10) { rankText = '1위'; bonusTickets = 5; }
-        else if (finalScore >= 7) { rankText = '2등'; bonusTickets = 3; }
-        else if (finalScore >= 5) { rankText = '3등'; bonusTickets = 1; }
-        const totalRewardTickets = 1 + bonusTickets;
-        globalState.myPoints.daily += finalScore;
-        globalState.myPoints.weekly += finalScore;
-        globalState.myPoints.monthly += finalScore;
-        globalState.tickets += totalRewardTickets;
+        const m = ROUND_MATCHES.find(item => item.id === rpSession.matchId);
+        globalState.myPoints.daily += rpSession.score;
+        globalState.myPoints.weekly += rpSession.score;
+        globalState.myPoints.monthly += rpSession.score;
+
+        let rankText = '순위 외';
+        let bonusTickets = 0;
+        if (rpSession.score >= 10) {
+          rankText = '1위';
+          bonusTickets = 5;
+        } else if (rpSession.score >= 7) {
+          rankText = '2등';
+          bonusTickets = 3;
+        } else if (rpSession.score >= 5) {
+          rankText = '3등';
+          bonusTickets = 1;
+        }
+        const totalTickets = 1 + bonusTickets;
+        globalState.tickets += totalTickets;
+
         globalState.history.unshift({
-          name: `${matchObj.label} (${finalScore}점 · ${rankText})`,
+          name: `${rpSession.matchLabel} (${rpSession.score}점 · ${rankText})`,
           categoryLabel: '라운드전',
-          result: finalScore >= 10 ? '1위 당첨🎉' : (bonusTickets > 0 ? `${rankText} (+${totalRewardTickets}장)` : '참가 (+1장)'),
+          result: rankText === '1위' ? '1위 당첨🎉' : (rankText === '순위 외' ? '참가 (+1장)' : `${rankText} (+${totalTickets}장)`),
           date: dailyState.dateKey,
-          prizeName: finalScore >= 10 ? matchObj.prize : '',
-          prizeImage: finalScore >= 10 ? matchObj.image : '',
-          prizeEmoji: finalScore >= 10 ? matchObj.emoji : ''
+          prizeName: rankText === '1위' && m ? m.prize : '',
+          prizeImage: rankText === '1위' && m ? m.image : '',
+          prizeEmoji: rankText === '1위' && m ? m.emoji : ''
         });
+
         saveGlobalState();
+        renderHeader();
+        renderRoundRanking();
+        bounceTicketBadge();
+
         setTimeout(() => {
           document.getElementById('modal-round-play').classList.add('hidden');
-          renderHeader();
-          renderRoundRanking();
-          bounceTicketBadge();
-          openRoundResultModal(matchObj, finalScore, rankText, bonusTickets, totalRewardTickets);
-        }, 550);
+          openRoundResultModal(m || { prize: '1등 경품', image: '' }, rpSession.score, rankText, bonusTickets, totalTickets);
+        }, 450);
       } else {
         rpSession.round += 1;
-        setTimeout(() => { document.getElementById('rp-round-badge').textContent = `${rpSession.round} / 5 라운드`; }, 300);
+        document.getElementById('rp-round-badge').textContent = `${rpSession.round} / ${rpSession.maxRounds} 라운드`;
+      }
+    }
+
+    function renderRoundRanking() {
+      const el = document.getElementById('ranking-board-list');
+      const noticeEl = document.getElementById('ranking-board-notice');
+      const myPts = globalState.myPoints[activeRankTab] || 0;
+      const rows = [...BOT_RANKINGS[activeRankTab].map(b => ({ ...b, isMe: false })), { name: '나 (My Account)', points: myPts, isMe: true }].sort((a, b) => b.points - a.points);
+      const rewardMap = { daily: ['응모권 5장', '응모권 3장', '응모권 1장'], weekly: ['응모권 10장', '응모권 5장', '응모권 3장'], monthly: ['50,000원권', '30,000원권', '10,000원권'] }[activeRankTab];
+      const noticeMap = {
+        daily: '라운드전 일간 랭킹은 매일 0시에 초기화 되고 순위에 맞게 응모권을 지급합니다.',
+        weekly: '주간 랭킹은 월요일 오전 0시 기준으로 초기화 되고 순위에 맞게 응모권을 지급합니다.',
+        monthly: '월간 랭킹은 매월 1일 오전 0시 기준으로 초기화 되고 순위에 맞게 상품을 우편함으로 지급합니다.'
+      };
+      el.innerHTML = rows.map((r, i) => `
+        <div class="px-3 py-2 rounded-xl flex items-center justify-between text-[11px] ${r.isMe ? 'bg-indigo-50 border border-indigo-200 font-extrabold text-indigo-900' : 'bg-slate-50 border border-slate-100 text-slate-700'}">
+          <span><strong>${i + 1}위</strong> ${r.name}</span>
+          <span><strong>${r.points}점</strong> · <span class="text-[10px] text-emerald-700">${i < 3 ? rewardMap[i] : '참가 1장'}</span></span>
+        </div>
+      `).join('');
+      if (noticeEl) {
+        noticeEl.textContent = noticeMap[activeRankTab] || noticeMap.daily;
       }
     }
 
