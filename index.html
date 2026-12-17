@@ -136,21 +136,11 @@
         </div>
       </header>
 
-      <!-- 외부 상품 페이지 복귀 대기 배너 (상단 고정) -->
-      <div id="pending-status-banner" class="hidden shrink-0 bg-amber-50 border-b border-amber-200 px-4 py-2.5">
-        <p class="text-[11px] font-extrabold text-amber-900">⏳ 상품 페이지 확인 중... 복귀 시 응모권 +1장 지급!</p>
-        <p id="pending-ad-title" class="text-[10px] text-amber-700 mt-0.5 truncate"></p>
-        <div class="mt-1.5 flex gap-2">
-          <a id="pending-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold">상품 페이지 열기 ↗</a>
-          <button id="btn-simulate-return" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-bold">방문 완료 (복귀 테스트)</button>
-        </div>
-      </div>
-
       <!-- 2. 상단 좌우 스와이프 광고 배너 (상하 스크롤 고정, 좌우 스크롤만 허용) -->
       <section class="shrink-0 z-20 pt-3 pb-3 bg-white border-b border-slate-200 shadow-2xs">
         <div class="px-4 mb-2 flex items-center justify-between">
           <h3 class="text-xs font-extrabold text-slate-800">스폰서 광고 보고 응모권 받기</h3>
-          <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">방문 후 복귀 시 +1장</span>
+          <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">클릭 시 +1장</span>
         </div>
         <div class="relative">
           <div id="ad-slider" class="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth no-scrollbar px-4 gap-3 cursor-grab active:cursor-grabbing select-none touch-pan-x"></div>
@@ -576,7 +566,6 @@
               <!-- 30일 추이 SVG 차트 (11/18 ~ 12/17) -->
               <div class="w-full overflow-x-auto no-scrollbar">
                 <svg viewBox="0 0 920 260" class="w-full min-w-[680px] h-auto" role="img" aria-label="일별 활성 유저(DAU) 및 신규 유저 추이 그래프">
-                  <!-- Horizontal grid lines -->
                   <g stroke="#e2e8f0" stroke-width="1">
                     <line x1="44" y1="20" x2="900" y2="20" />
                     <line x1="44" y1="50" x2="900" y2="50" />
@@ -587,7 +576,6 @@
                     <line x1="44" y1="200" x2="900" y2="200" />
                     <line x1="44" y1="230" x2="900" y2="230" />
                   </g>
-                  <!-- Y axis labels -->
                   <g fill="#64748b" font-size="10" text-anchor="end">
                     <text x="38" y="23">700명</text>
                     <text x="38" y="53">600명</text>
@@ -598,76 +586,42 @@
                     <text x="38" y="203">100명</text>
                     <text x="38" y="233">0명</text>
                   </g>
-                  <!-- Bars: DAU Android (#34d399) & New Android (#c084fc) -->
                   <g>
-                    <!-- 11/18 -->
                     <rect x="49" y="226" width="9" height="4" fill="#34d399"/><rect x="59" y="230" width="9" height="0" fill="#c084fc"/>
-                    <!-- 11/19 -->
                     <rect x="78" y="227" width="9" height="3" fill="#34d399"/><rect x="88" y="230" width="9" height="0" fill="#c084fc"/>
-                    <!-- 11/20 -->
                     <rect x="106" y="69" width="9" height="161" fill="#34d399"/><rect x="116" y="75" width="9" height="155" fill="#c084fc"/>
-                    <!-- 11/21 -->
                     <rect x="135" y="225" width="9" height="5" fill="#34d399"/><rect x="145" y="229" width="9" height="1" fill="#c084fc"/>
-                    <!-- 11/22 -->
                     <rect x="163" y="224" width="9" height="6" fill="#34d399"/><rect x="173" y="229" width="9" height="1" fill="#c084fc"/>
-                    <!-- 11/23 -->
                     <rect x="192" y="197" width="9" height="33" fill="#34d399"/><rect x="202" y="201" width="9" height="29" fill="#c084fc"/>
-                    <!-- 11/24 -->
                     <rect x="220" y="95" width="9" height="135" fill="#34d399"/><rect x="230" y="104" width="9" height="126" fill="#c084fc"/>
-                    <!-- 11/25 -->
                     <rect x="249" y="33" width="9" height="197" fill="#34d399"/><rect x="259" y="62" width="9" height="168" fill="#c084fc"/>
-                    <!-- 11/26 -->
                     <rect x="277" y="56" width="9" height="174" fill="#34d399"/><rect x="287" y="106" width="9" height="124" fill="#c084fc"/>
-                    <!-- 11/27 -->
                     <rect x="306" y="181" width="9" height="49" fill="#34d399"/><rect x="316" y="220" width="9" height="10" fill="#c084fc"/>
-                    <!-- 11/28 -->
                     <rect x="334" y="124" width="9" height="106" fill="#34d399"/><rect x="344" y="158" width="9" height="72" fill="#c084fc"/>
-                    <!-- 11/29 -->
                     <rect x="363" y="138" width="9" height="92" fill="#34d399"/><rect x="373" y="171" width="9" height="59" fill="#c084fc"/>
-                    <!-- 11/30 -->
                     <rect x="391" y="154" width="9" height="76" fill="#34d399"/><rect x="401" y="187" width="9" height="43" fill="#c084fc"/>
-                    <!-- 12/01 -->
                     <rect x="420" y="154" width="9" height="76" fill="#34d399"/><rect x="430" y="194" width="9" height="36" fill="#c084fc"/>
-                    <!-- 12/02 -->
                     <rect x="448" y="167" width="9" height="63" fill="#34d399"/><rect x="458" y="195" width="9" height="35" fill="#c084fc"/>
-                    <!-- 12/03 -->
                     <rect x="477" y="180" width="9" height="50" fill="#34d399"/><rect x="487" y="208" width="9" height="22" fill="#c084fc"/>
-                    <!-- 12/04 -->
                     <rect x="505" y="184" width="9" height="46" fill="#34d399"/><rect x="515" y="207" width="9" height="23" fill="#c084fc"/>
-                    <!-- 12/05 -->
                     <rect x="534" y="172" width="9" height="58" fill="#34d399"/><rect x="544" y="201" width="9" height="29" fill="#c084fc"/>
-                    <!-- 12/06 -->
                     <rect x="562" y="146" width="9" height="84" fill="#34d399"/><rect x="572" y="179" width="9" height="51" fill="#c084fc"/>
-                    <!-- 12/07 -->
                     <rect x="591" y="158" width="9" height="72" fill="#34d399"/><rect x="601" y="191" width="9" height="39" fill="#c084fc"/>
-                    <!-- 12/08 -->
                     <rect x="619" y="161" width="9" height="69" fill="#34d399"/><rect x="629" y="193" width="9" height="37" fill="#c084fc"/>
-                    <!-- 12/09 -->
                     <rect x="648" y="173" width="9" height="57" fill="#34d399"/><rect x="658" y="203" width="9" height="27" fill="#c084fc"/>
-                    <!-- 12/10 -->
                     <rect x="676" y="179" width="9" height="51" fill="#34d399"/><rect x="686" y="207" width="9" height="23" fill="#c084fc"/>
-                    <!-- 12/11 -->
                     <rect x="705" y="188" width="9" height="42" fill="#34d399"/><rect x="715" y="214" width="9" height="16" fill="#c084fc"/>
-                    <!-- 12/12 -->
                     <rect x="733" y="175" width="9" height="55" fill="#34d399"/><rect x="743" y="201" width="9" height="29" fill="#c084fc"/>
-                    <!-- 12/13 -->
                     <rect x="762" y="164" width="9" height="66" fill="#34d399"/><rect x="772" y="188" width="9" height="42" fill="#c084fc"/>
-                    <!-- 12/14 -->
                     <rect x="790" y="182" width="9" height="48" fill="#34d399"/><rect x="800" y="207" width="9" height="23" fill="#c084fc"/>
-                    <!-- 12/15 -->
                     <rect x="819" y="188" width="9" height="42" fill="#34d399"/><rect x="829" y="214" width="9" height="16" fill="#c084fc"/>
-                    <!-- 12/16 -->
                     <rect x="847" y="186" width="9" height="44" fill="#34d399"/><rect x="857" y="212" width="9" height="18" fill="#c084fc"/>
-                    <!-- 12/17 -->
                     <rect x="876" y="218" width="9" height="12" fill="#34d399"/><rect x="886" y="229" width="9" height="1" fill="#c084fc"/>
                   </g>
-                  <!-- Line: Total DAU (#2563eb) -->
                   <polyline fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"
                     points="58,225 87,226 115,69 144,224 172,223 201,196 229,95 258,33 286,55 315,180 343,123 372,137 400,153 429,153 457,166 486,179 514,183 543,171 571,145 600,157 628,160 657,172 685,178 714,187 742,174 771,163 799,181 828,187 856,185 885,217" />
-                  <!-- Line: Total New Users (#9333ea dashed) -->
                   <polyline fill="none" stroke="#9333ea" stroke-width="2" stroke-dasharray="4,3" stroke-linejoin="round"
                     points="58,230 87,230 115,74 144,229 172,229 201,200 229,104 258,61 286,105 315,219 343,157 372,170 400,186 429,193 457,194 486,207 514,206 543,200 571,178 600,190 628,192 657,202 685,206 714,213 742,200 771,187 799,206 828,213 856,211 885,229" />
-                  <!-- X axis dates -->
                   <g fill="#64748b" font-size="8.5" text-anchor="middle">
                     <text x="58" y="246">11/18</text><text x="87" y="246">11/19</text><text x="115" y="246">11/20</text><text x="144" y="246">11/21</text><text x="172" y="246">11/22</text>
                     <text x="201" y="246">11/23</text><text x="229" y="246">11/24</text><text x="258" y="246">11/25</text><text x="286" y="246">11/26</text><text x="315" y="246">11/27</text>
@@ -1378,7 +1332,6 @@
 
     function renderAllProto() {
       renderHeader();
-      renderPendingBanner();
       renderAdSlider();
       renderBonusZone();
       renderRoundMatches();
@@ -1391,16 +1344,6 @@
       document.getElementById('history-count-badge').textContent = globalState.history.length;
       document.getElementById('today-date-text').textContent = dailyState.dateKey;
       document.getElementById('daily-progress-pill').textContent = `오늘 참여 ${dailyState.claimedAdIds.length}/${ADS_LIST.length}`;
-    }
-
-    function renderPendingBanner() {
-      const banner = document.getElementById('pending-status-banner');
-      if (!dailyState.pendingAd) { banner.classList.add('hidden'); return; }
-      const ad = ADS_LIST.find(x => x.id === dailyState.pendingAd.adId);
-      if (!ad) { banner.classList.add('hidden'); return; }
-      document.getElementById('pending-ad-title').textContent = `${ad.brand} · ${ad.title}`;
-      document.getElementById('pending-fallback-link').href = ad.url;
-      banner.classList.remove('hidden');
     }
 
     function renderAdSlider() {
@@ -1480,25 +1423,15 @@
         document.getElementById('modal-duplicate').classList.remove('hidden');
         return;
       }
-      dailyState.pendingAd = { adId, dateKey: dailyState.dateKey };
-      saveDailyState();
-      renderPendingBanner();
-      try { window.open(ad.url, '_blank', 'noopener,noreferrer'); } catch (e) {}
-    }
-
-    function verifyPendingAd() {
-      if (!dailyState.pendingAd) return;
-      const adId = dailyState.pendingAd.adId;
-      if (!dailyState.claimedAdIds.includes(adId)) {
-        dailyState.claimedAdIds.push(adId);
-        globalState.tickets += 1;
-      }
+      dailyState.claimedAdIds.push(adId);
       dailyState.pendingAd = null;
+      globalState.tickets += 1;
       saveDailyState();
       saveGlobalState();
       renderAllProto();
       bounceTicketBadge();
-      showToast('🎉 광고 방문 확인 완료! 응모권 +1장 지급!');
+      showToast('🎉 스폰서 광고 참여 완료! 응모권 +1장 지급!');
+      try { window.open(ad.url, '_blank', 'noopener,noreferrer'); } catch (e) {}
     }
 
     function renderBonusZone() {
@@ -1945,7 +1878,6 @@
         let prizeImage = h.prizeImage || '';
         let prizeEmoji = h.prizeEmoji || '';
 
-        // 기존 저장된 내역도 상품 이미지/내용을 자동 매칭하여 표시
         if (!prizeImage && h.categoryLabel === '라운드전' && h.result.includes('당첨')) {
           const matchedRound = ROUND_MATCHES.find(m => h.name && h.name.includes(m.label));
           if (matchedRound) {
@@ -2013,7 +1945,6 @@
       document.getElementById('btn-ad-prev').addEventListener('click', () => scrollToSlide(currentSlideIndex - 1));
       document.getElementById('btn-ad-next').addEventListener('click', () => scrollToSlide(currentSlideIndex + 1));
 
-      document.getElementById('btn-simulate-return').addEventListener('click', verifyPendingAd);
       document.getElementById('btn-watch-ad').addEventListener('click', () => {
         if (dailyState.watchAdCount >= WATCH_AD_MAX) return;
         openVideoAd('광고 시청 중', '완료 시 응모권 +1장 지급!', () => {
