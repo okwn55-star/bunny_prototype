@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>버니로얄 전략 브리핑 & 프로토타입 포털</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1276,24 +1279,24 @@
 
     const GLOBAL_STORAGE_KEY = 'rewardpick_portal_global_v2';
     const DAILY_STORAGE_PREFIX = 'rewardpick_portal_daily_v2_';
+    const APP_VERSION = '2026-12-17.v1';
+    const APP_VERSION_KEY = 'bunny_royal_app_version';
     const WATCH_AD_MAX = 5;
     const RPS_AD_MAX = 5;
 
-    function getDateKeyByOffset(offsetDays = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    let globalState = { dayOffset: 0, tickets: 2, entryCounts: {}, remainingStock: {}, history: [], myPoints: { daily: 0, weekly: 0, monthly: 0 } };
-    let dailyState = { dateKey: getDateKeyByOffset(0), claimedAdIds: [], pendingAd: null, watchAdCount: 0, rpsFreeUsed: false, rpsAdCount: 0, reservedRoundIds: [] };
-    let currentCategory = 'weekly';
-    let currentSlideIndex = 0;
-    let activeRankTab = 'daily';
-    let selectedRoundId = null;
-    let isVideoPlaying = false;
-    let isRpsPlaying = false;
-    let isRpsRematch = false;
+    (function checkAppVersionAndClearCache() {
+      try {
+        const savedVersion = localStorage.getItem(APP_VERSION_KEY);
+        if (savedVersion !== APP_VERSION) {
+          Object.keys(localStorage).forEach(key => {
+            if (key.startsWith('rewardpick_portal_') || key === GLOBAL_STORAGE_KEY) {
+              localStorage.removeItem(key);
+            }
+          });
+          localStorage.setItem(APP_VERSION_KEY, APP_VERSION);
+        }
+      } catch (e) {}
+    })();
     let rpSession = { active: false, round: 1, maxRounds: 5, score: 0, matchLabel: '', matchId: '' };
 
     function getTotalStock(cat) { return cat === 'instant' ? 5 : 1; }
